@@ -4,7 +4,7 @@
 	import { openUrl } from '@tauri-apps/plugin-opener';
 	import { getCurrentWindow } from '@tauri-apps/api/window';
 	import { onMount, type Snippet } from 'svelte';
-	import { loadSettings, settings } from '#lib/settings.svelte.js';
+	import { loadSettings, saveSetting, settings } from '#lib/settings.svelte.js';
 	import { checkAuth, session } from '#lib/session.svelte.js';
 	import { requestRefresh } from '#lib/refresh.svelte.js';
 	import { applyTheme } from '#lib/theme.js';
@@ -23,7 +23,10 @@
 	function onkeydown(e: KeyboardEvent) {
 		const mod = mac ? e.metaKey : e.ctrlKey;
 		if (!mod) return;
-		if (e.key === 'r') {
+		if (e.key === 'b') {
+			e.preventDefault();
+			toggleNav();
+		} else if (e.key === 'r') {
 			e.preventDefault();
 			requestRefresh();
 		} else if (e.key === 'q' && !mac) {
@@ -32,6 +35,11 @@
 			void getCurrentWindow().close();
 		}
 	}
+
+	function toggleNav() {
+		void saveSetting('navCollapsed', !settings.navCollapsed);
+	}
+	const navShortcut = mac ? '⌘B' : 'Ctrl+B';
 
 	// External links (PR bodies, "Open on GitHub") open in the system browser.
 	function onclick(e: MouseEvent) {
@@ -55,22 +63,39 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="flex h-full" {onclick}>
-	<nav class="flex w-48 shrink-0 flex-col border-r border-line bg-panel p-2">
-		<div class="mb-4 flex items-center gap-2 px-2 pt-2 font-semibold">
-			<img src="/favicon.svg" alt="" class="size-6" />GHBuddy
+	<nav class="flex shrink-0 flex-col border-r border-line bg-panel p-2 transition-[width] duration-150 {settings.navCollapsed ? 'w-12' : 'w-48'}" aria-label="Main">
+		<div class="mb-4 flex items-center gap-2 pt-2 font-semibold {settings.navCollapsed ? 'justify-center' : 'px-1'}">
+			<button
+				class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-bg hover:text-fg"
+				title="{settings.navCollapsed ? 'Expand' : 'Collapse'} sidebar ({navShortcut})"
+				aria-label="{settings.navCollapsed ? 'Expand' : 'Collapse'} sidebar"
+				aria-expanded={!settings.navCollapsed}
+				onclick={toggleNav}
+			>
+				<span class="{settings.navCollapsed ? 'icon-[lucide--panel-left-open]' : 'icon-[lucide--panel-left-close]'} size-4"></span>
+			</button>
+			{#if !settings.navCollapsed}
+				<img src="/favicon.svg" alt="" class="size-6 shrink-0" />
+				<span class="truncate">GHBuddy</span>
+			{/if}
 		</div>
 		{#each nav as item (item.href)}
 			<a
 				href={item.href}
-				class="flex items-center gap-2 rounded-md px-2 py-1.5 {active(item.href) ? 'bg-bg font-medium shadow-sm' : 'text-muted hover:text-fg'}"
+				title={settings.navCollapsed ? item.label : undefined}
+				aria-label={settings.navCollapsed ? item.label : undefined}
+				class="flex items-center gap-2 rounded-md py-1.5 {settings.navCollapsed ? 'justify-center' : 'px-2'} {active(item.href) ? 'bg-bg font-medium shadow-sm' : 'text-muted hover:text-fg'}"
 			>
-				<span class="{item.icon} size-4"></span>{item.label}
+				<span class="{item.icon} size-4 shrink-0"></span>
+				{#if !settings.navCollapsed}<span class="truncate">{item.label}</span>{/if}
 			</a>
 		{/each}
-		<div class="mt-auto flex items-center gap-2 px-2 py-2 text-xs text-muted">
+		<div class="mt-auto flex flex-col gap-1">
 			{#if session.viewer}
-				<img src={session.viewer.avatarUrl} alt="" class="size-5 rounded-full" />
-				<span class="truncate">{session.viewer.login}</span>
+				<div class="flex items-center gap-2 py-2 text-xs text-muted {settings.navCollapsed ? 'justify-center' : 'px-2'}" title={session.viewer.login}>
+					<img src={session.viewer.avatarUrl} alt="" class="size-5 shrink-0 rounded-full" />
+					{#if !settings.navCollapsed}<span class="truncate">{session.viewer.login}</span>{/if}
+				</div>
 			{/if}
 		</div>
 	</nav>

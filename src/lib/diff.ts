@@ -91,3 +91,43 @@ export function parseDiff(text: string): DiffFile[] {
 	}
 	return files;
 }
+
+/** Hunks of one file's patch (the `patch` field of GitHub's PR files: `@@` lines on). */
+export function parseHunks(patch: string): Hunk[] {
+	return parseDiff(`diff --git a/f b/f\n${patch}`)[0]?.hunks ?? [];
+}
+
+/** One row of a side-by-side view: the old line on the left, the new on the right. */
+export type SplitRow = { left?: DiffLine; right?: DiffLine };
+
+/** A hunk's lines as side-by-side rows: context on both sides, and each run of
+ *  deletions paired line by line with the additions that follow it. */
+export function splitRows(lines: DiffLine[]): SplitRow[] {
+	const rows: SplitRow[] = [];
+	let i = 0;
+	while (i < lines.length) {
+		const l = lines[i];
+		if (l.kind === 'ctx') {
+			rows.push({ left: l, right: l });
+			i++;
+			continue;
+		}
+		const dels: DiffLine[] = [];
+		const adds: DiffLine[] = [];
+		while (i < lines.length && lines[i].kind === 'del') dels.push(lines[i++]);
+		while (i < lines.length && lines[i].kind === 'add') adds.push(lines[i++]);
+		for (let k = 0; k < Math.max(dels.length, adds.length); k++) rows.push({ left: dels[k], right: adds[k] });
+	}
+	return rows;
+}
+
+/** Files' patches back into one unified diff (what Claude reads). */
+export function joinPatches(files: { path: string; oldPath?: string; patch?: string }[]): string {
+	return files
+		.map((f) => {
+			const old = f.oldPath ?? f.path;
+			const head = `diff --git a/${old} b/${f.path}\n--- a/${old}\n+++ b/${f.path}\n`;
+			return head + (f.patch ?? '(diff not loaded: too large or binary)') + '\n';
+		})
+		.join('');
+}

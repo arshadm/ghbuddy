@@ -1,26 +1,21 @@
-<!-- Submit a review: approve, request changes or comment, with the pending line comments. -->
+<!-- Your review: the draft (pending) review on GitHub, its summary, and submit or discard. -->
 <script lang="ts">
-	import { errorText, gh, type Repo, type ReviewComment, type ReviewEvent } from '#lib/api.js';
+	import type { ReviewEvent } from '#lib/api.js';
+	import type { ReviewSession } from '#lib/review.svelte.js';
 
-	let {
-		repo,
-		number,
-		commitId,
-		comments = $bindable([]),
-		body = $bindable(''),
-		onsubmitted,
-	}: {
-		repo: Repo;
-		number: number;
-		commitId: string | null;
-		comments?: ReviewComment[];
-		body?: string;
-		onsubmitted: () => void;
-	} = $props();
+	let { review, body = $bindable(''), onsubmitted }: { review: ReviewSession; body?: string; onsubmitted: () => void } = $props();
 
 	let event = $state<ReviewEvent>('COMMENT');
-	let busy = $state(false);
-	let error = $state('');
+
+	// The summary starts from the draft's (saved on GitHub), once per draft.
+	let seeded: string | null = null;
+	$effect(() => {
+		const id = review.pendingId;
+		if (id && seeded !== id) {
+			seeded = id;
+			if (!body) body = review.pendingBody;
+		}
+	});
 
 	const choices: { value: ReviewEvent; label: string; hint: string }[] = [
 		{ value: 'COMMENT', label: 'Comment', hint: 'General feedback without explicit approval.' },
@@ -29,26 +24,40 @@
 	];
 
 	async function submit() {
-		busy = true;
-		error = '';
-		try {
-			await gh.prReview(repo, number, event, body, commitId, comments);
-			comments = [];
+		if (await review.submit(event, body)) {
 			body = '';
+			seeded = null;
 			onsubmitted();
-		} catch (e) {
-			error = errorText(e);
-		} finally {
-			busy = false;
 		}
 	}
 
-	const needsBody = $derived(event !== 'APPROVE' && !body.trim() && comments.length === 0);
+	async function discard() {
+		const n = review.pendingCount;
+		if (!confirm(`Discard your draft review${n ? ` and its ${n} pending comment${n === 1 ? '' : 's'}` : ''}? This can't be undone.`)) return;
+		if (await review.discard()) {
+			body = '';
+			seeded = null;
+		}
+	}
+
+	const needsBody = $derived(event !== 'APPROVE' && !body.trim() && review.pendingCount === 0);
 </script>
 
 <div class="rounded-md border border-line p-3">
-	<h3 class="mb-2 font-semibold">Your review</h3>
-	<textarea class="h-28 w-full rounded-md border border-line bg-bg p-2" placeholder="Summary (markdown)" bind:value={body}></textarea>
+	<h3 class="mb-2 flex items-center gap-2 font-semibold">
+		Your review
+		{#if review.pendingId}
+			<span class="rounded bg-warn/15 px-1.5 text-xs font-normal text-warn" title="Saved on GitHub as a draft review; only you can see it until you submit">
+				Draft · {review.pendingCount} pending
+			</span>
+		{/if}
+	</h3>
+	<textarea
+		class="h-28 w-full rounded-md border border-line bg-bg p-2"
+		placeholder="Summary (markdown)"
+		bind:value={body}
+		onblur={() => review.saveBody(body)}
+	></textarea>
 	<fieldset class="my-2 space-y-1">
 		{#each choices as c (c.value)}
 			<label class="flex items-start gap-2">
@@ -57,11 +66,14 @@
 			</label>
 		{/each}
 	</fieldset>
-	{#if comments.length}
-		<p class="mb-2 text-xs text-muted">{comments.length} pending line comment{comments.length === 1 ? '' : 's'} will be included.</p>
-	{/if}
-	{#if error}<p class="mb-2 text-sm text-bad">{error}</p>{/if}
-	<button class="w-full rounded-md bg-accent px-3 py-1.5 font-medium text-white disabled:opacity-50" disabled={busy || needsBody} onclick={submit}>
-		{busy ? 'Submitting…' : 'Submit review'}
-	</button>
+	{#if review.error}<p class="mb-2 text-sm text-bad">{review.error}</p>{/if}
+	<div class="flex gap-2">
+		<button class="flex-1 rounded-md bg-accent px-3 py-1.5 font-medium text-white disabled:opacity-50" disabled={review.busy || needsBody} onclick={submit}>
+			{review.busy ? 'Working…' : 'Submit review'}
+		</button>
+		{#if review.pendingId}
+			<button class="rounded-md border border-line px-3 py-1.5 text-bad disabled:opacity-50" disabled={review.busy} title="Delete the draft review and its pending comments" onclick={discard}>Discard</button>
+		{/if}
+	</div>
+	<p class="mt-2 text-xs text-muted">Line comments are saved to GitHub as you add them, in a draft only you can see; submitting publishes them.</p>
 </div>

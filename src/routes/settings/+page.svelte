@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { claude, errorText } from '#lib/api.js';
+	import { claude, errorText, gh } from '#lib/api.js';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { checkAuth, session } from '#lib/session.svelte.js';
 	import { saveSetting, settings, type Theme } from '#lib/settings.svelte.js';
@@ -8,6 +8,35 @@
 	let claudePath = $state(settings.claudePath);
 	let claudeModel = $state(settings.claudeModel);
 	let claudeStatus = $state('');
+
+	// Monitored owners: the viewer and their orgs are offered; others can be typed in.
+	let known = $state<string[]>([]);
+	let ownerInput = $state('');
+	let ownerError = $state('');
+	$effect(() => {
+		if (session.viewer) gh.owners().then((o) => (known = o)).catch(() => {});
+	});
+	const offered = $derived([...new Set([...known, ...settings.owners])]);
+	const isOn = (o: string) => settings.owners.some((x) => x.toLowerCase() === o.toLowerCase());
+
+	function setOwners(list: string[]) {
+		void saveSetting('owners', list);
+	}
+	function toggle(o: string) {
+		setOwners(isOn(o) ? settings.owners.filter((x) => x.toLowerCase() !== o.toLowerCase()) : [...settings.owners, o]);
+	}
+	function addOwner(e: SubmitEvent) {
+		e.preventDefault();
+		const o = ownerInput.trim().replace(/^@/, '');
+		if (!o) return;
+		if (!/^[A-Za-z0-9-]+$/.test(o)) {
+			ownerError = `"${o}" isn't a GitHub user or org name.`;
+			return;
+		}
+		ownerError = '';
+		if (!isOn(o)) setOwners([...settings.owners, o]);
+		ownerInput = '';
+	}
 
 	async function saveGh() {
 		await saveSetting('ghPath', ghPath.trim());
@@ -40,6 +69,45 @@
 			<input id="gh-path" class="flex-1 rounded-md border border-line bg-bg px-2 py-1 font-mono" placeholder="/opt/homebrew/bin/gh" bind:value={ghPath} />
 			<button class="rounded-md bg-accent px-3 py-1 text-white" onclick={saveGh}>Save & check</button>
 		</div>
+	</section>
+
+	<section>
+		<h2 class="mb-2 font-semibold">Monitored owners</h2>
+		<p class="mb-2 text-sm text-muted">
+			The inbox and the Actions repo list only show repositories owned by the users and orgs ticked here.
+			{#if settings.owners.length === 0}<b>None ticked: everything is shown.</b>{/if}
+		</p>
+		<details class="group mb-2 rounded-md border border-line">
+			<summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 select-none [&::-webkit-details-marker]:hidden">
+				<span class="icon-[lucide--chevron-right] size-4 transition-transform group-open:rotate-90"></span>
+				<span class="font-medium">{settings.owners.length ? `${settings.owners.length} of ${offered.length} selected` : 'All owners'}</span>
+				{#if settings.owners.length}
+					<span class="min-w-0 flex-1 truncate font-mono text-xs text-muted">{settings.owners.join(', ')}</span>
+				{/if}
+			</summary>
+			<ul class="max-h-80 divide-y divide-line overflow-y-auto border-t border-line">
+				{#each offered as o (o)}
+					<li>
+						<label class="flex items-center gap-2 px-3 py-1.5">
+							<input type="checkbox" checked={isOn(o)} onchange={() => toggle(o)} />
+							<span class="font-mono">{o}</span>
+							{#if o === session.viewer?.login}<span class="text-xs text-muted">(you)</span>{/if}
+							{#if !known.some((k) => k.toLowerCase() === o.toLowerCase())}<span class="text-xs text-muted">(added)</span>{/if}
+						</label>
+					</li>
+				{:else}
+					<li class="px-3 py-1.5 text-muted">Loading your orgs…</li>
+				{/each}
+			</ul>
+		</details>
+		<form class="flex gap-2" onsubmit={addOwner}>
+			<input class="flex-1 rounded-md border border-line bg-bg px-2 py-1 font-mono" placeholder="Another user or org" bind:value={ownerInput} />
+			<button class="rounded-md border border-line px-3 py-1">Add</button>
+			{#if settings.owners.length}
+				<button type="button" class="rounded-md border border-line px-3 py-1" onclick={() => setOwners([])}>Show all</button>
+			{/if}
+		</form>
+		{#if ownerError}<p class="mt-1 text-sm text-bad">{ownerError}</p>{/if}
 	</section>
 
 	<section>

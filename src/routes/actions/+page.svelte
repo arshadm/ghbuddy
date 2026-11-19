@@ -6,7 +6,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import StatusIcon from '#lib/components/StatusIcon.svelte';
 	import { refresh } from '#lib/refresh.svelte.js';
-	import { rememberRepo, settings } from '#lib/settings.svelte.js';
+	import { monitored, rememberRepo, settings } from '#lib/settings.svelte.js';
 	import { ago, duration } from '#lib/time.js';
 
 	const nameWithOwner = $derived(page.url.searchParams.get('repo') ?? '');
@@ -28,7 +28,7 @@
 		branchInput = branch;
 	});
 
-	const choices = $derived([...new Set([...settings.recentRepos, ...pushed])]);
+	const choices = $derived([...new Set([...settings.recentRepos, ...pushed])].filter(monitored));
 
 	async function loadRuns() {
 		loading = true;

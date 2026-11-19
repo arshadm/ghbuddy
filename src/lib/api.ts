@@ -48,16 +48,31 @@ export type PrDetail = {
 	changedFiles: number;
 	baseRefName: string;
 	headRefName: string;
+	baseRefOid: string;
 	headRefOid: string;
 	reviewDecision: ReviewDecision;
 	author: Actor;
 	reviewRequests: { nodes: { requestedReviewer: { login?: string; name?: string } | null }[] };
 	reviews: { nodes: { author: Actor; state: string; body: string; submittedAt: string }[] };
+	/** The viewer's draft review, if they have one (only they can see it). */
+	pending: { nodes: { id: string; body: string }[] };
+	reviewThreads: { nodes: ReviewThread[] };
 	comments: { nodes: { author: Actor; body: string; createdAt: string }[] };
 	files: { nodes: { path: string; additions: number; deletions: number; changeType: string }[] };
 	commits: {
 		nodes: { commit: { oid: string; statusCheckRollup: { state: CheckState; contexts: { nodes: CheckContext[] } } | null } }[];
 	};
+};
+
+/** One changed file (REST `pulls/{n}/files`). No `patch`: too large for GitHub to diff, or binary. */
+export type PrFile = {
+	filename: string;
+	previous_filename?: string;
+	status: 'added' | 'removed' | 'modified' | 'renamed' | 'copied' | 'changed' | 'unchanged';
+	additions: number;
+	deletions: number;
+	changes: number;
+	patch?: string;
 };
 
 export type WorkflowRun = {
@@ -87,8 +102,37 @@ export type Job = {
 	steps?: { name: string; status: string; conclusion: string | null; number: number }[];
 };
 
+export type ViewedState = 'VIEWED' | 'UNVIEWED' | 'DISMISSED';
+
 export type ReviewEvent = 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT';
-export type ReviewComment = { path: string; line: number; side: 'LEFT' | 'RIGHT'; body: string };
+export type DiffSide = 'LEFT' | 'RIGHT';
+
+export type ThreadComment = {
+	id: string;
+	body: string;
+	createdAt: string;
+	/** PENDING: in the viewer's draft review, not published yet. */
+	state: 'PENDING' | 'SUBMITTED' | string;
+	url: string;
+	viewerCanUpdate: boolean;
+	viewerCanDelete: boolean;
+	author: Actor;
+};
+
+export type ReviewThread = {
+	id: string;
+	path: string;
+	/** Null when the thread's line is no longer in the diff (outdated). */
+	line: number | null;
+	startLine: number | null;
+	diffSide: DiffSide;
+	isOutdated: boolean;
+	isResolved: boolean;
+	viewerCanReply: boolean;
+	viewerCanResolve: boolean;
+	viewerCanUnresolve: boolean;
+	comments: { nodes: ThreadComment[] };
+};
 
 export type Repo = { owner: string; name: string };
 
@@ -99,12 +143,30 @@ export function parseRepo(nameWithOwner: string): Repo {
 
 export const gh = {
 	authStatus: (ghPath?: string) => invoke<Viewer>('auth_status', { ghPath: ghPath || null }),
-	inbox: () => invoke<Inbox>('inbox'),
+	inbox: (owners: string[]) => invoke<Inbox>('inbox', { owners }),
+	owners: () => invoke<string[]>('owners'),
 	recentRepos: () => invoke<{ nameWithOwner: string }[]>('recent_repos'),
 	prDetail: (r: Repo, number: number) => invoke<PrDetail>('pr_detail', { owner: r.owner, repo: r.name, number }),
-	prDiff: (r: Repo, number: number) => invoke<string>('pr_diff', { owner: r.owner, repo: r.name, number }),
-	prReview: (r: Repo, number: number, event: ReviewEvent, body: string, commitId: string | null, comments: ReviewComment[]) =>
-		invoke('pr_review', { review: { owner: r.owner, repo: r.name, number, event, body, commitId, comments } }),
+	prFiles: (r: Repo, number: number) => invoke<PrFile[]>('pr_files', { owner: r.owner, repo: r.name, number }),
+	/** path → VIEWED | UNVIEWED | DISMISSED (viewed, then changed since). */
+	viewedStates: (r: Repo, number: number) => invoke<Record<string, ViewedState>>('viewed_states', { owner: r.owner, repo: r.name, number }),
+	setViewed: (prId: string, path: string, viewed: boolean) => invoke<void>('set_viewed', { prId, path, viewed }),
+	fileContent: (r: Repo, path: string, rev: string) => invoke<string>('file_content', { owner: r.owner, repo: r.name, path, rev }),
+	/** `base`: the PR's base commit (the merge base is found from it). */
+	fileDiff: (r: Repo, path: string, oldPath: string | null, base: string, head: string) =>
+		invoke<string>('file_diff', { owner: r.owner, repo: r.name, path, oldPath, base, head }),
+	// Reviews go through the viewer's pending (draft) review on GitHub; these return its id.
+	reviewComment: (c: { prId: string; reviewId: string | null; commit: string; path: string; line: number; side: DiffSide; body: string }) =>
+		invoke<string>('review_comment', { comment: c }),
+	reviewReply: (prId: string, reviewId: string | null, commit: string, threadId: string, body: string) =>
+		invoke<string>('review_reply', { prId, reviewId, commit, threadId, body }),
+	reviewEditComment: (commentId: string, body: string) => invoke<void>('review_edit_comment', { commentId, body }),
+	reviewDeleteComment: (commentId: string) => invoke<void>('review_delete_comment', { commentId }),
+	reviewSaveBody: (reviewId: string, body: string) => invoke<void>('review_save_body', { reviewId, body }),
+	reviewSubmit: (prId: string, reviewId: string | null, commit: string, event: ReviewEvent, body: string) =>
+		invoke<void>('review_submit', { prId, reviewId, commit, event, body }),
+	reviewDiscard: (reviewId: string) => invoke<void>('review_discard', { reviewId }),
+	threadResolve: (threadId: string, resolved: boolean) => invoke<void>('thread_resolve', { threadId, resolved }),
 	runs: (r: Repo, branch?: string) => invoke<WorkflowRun[]>('runs', { owner: r.owner, repo: r.name, branch: branch || null }),
 	runJobs: (r: Repo, runId: number) => invoke<Job[]>('run_jobs', { owner: r.owner, repo: r.name, runId }),
 	jobLog: (r: Repo, jobId: number) => invoke<string>('job_log', { owner: r.owner, repo: r.name, jobId }),

@@ -8,11 +8,33 @@ type Settings = {
 	claudePath: string;
 	claudeModel: string;
 	theme: Theme;
+	/** Users and orgs whose repos are monitored (inbox, Actions picker); empty: all. */
+	owners: string[];
+	/** Main nav folded to icons. */
+	navCollapsed: boolean;
+	/** PR page: the side panel (checks, your review, Claude) shown. */
+	sidePanel: boolean;
+	/** PR page: the Checks card open (its list shown). */
+	checksOpen: boolean;
+	/** Files tab: list files already marked reviewed (viewed) too. */
+	showReviewed: boolean;
+	/** Files tab: the file navigator's width (px). */
+	fileNavWidth: number;
+	/** Split diff: the left (new) side's share of the code width, 0.15–0.85. */
+	splitRatio: number;
+	/** Claude file review window size (px), once the user resized it. */
+	reviewDialogSize: { width: number; height: number } | null;
+	/** Files tab: side-by-side or unified diff. */
+	diffMode: 'split' | 'unified';
+	/** PRs moved to "Review in progress" (URLs, top first). */
+	inProgress: string[];
+	/** Inbox order per section (review, reviewed, mine): PR URLs, top first. */
+	prOrder: Record<string, string[]>;
 	/** Repos last opened on the Actions page, most recent first. */
 	recentRepos: string[];
 };
 
-const defaults: Settings = { ghPath: '', claudePath: '', claudeModel: '', theme: 'system', recentRepos: [] };
+const defaults: Settings = { ghPath: '', claudePath: '', claudeModel: '', theme: 'system', owners: [], navCollapsed: false, sidePanel: true, checksOpen: true, showReviewed: false, fileNavWidth: 272, splitRatio: 0.5, reviewDialogSize: null, diffMode: 'split', prOrder: {}, inProgress: [], recentRepos: [] };
 
 const store = new LazyStore('settings.json');
 
@@ -35,4 +57,11 @@ export async function saveSetting<K extends keyof Settings>(key: K, value: Setti
 export function rememberRepo(nameWithOwner: string) {
 	const list = [nameWithOwner, ...settings.recentRepos.filter((r) => r !== nameWithOwner)].slice(0, 15);
 	void saveSetting('recentRepos', list);
+}
+
+/** Whether `nameWithOwner` belongs to a monitored owner (all of them when none is set). */
+export function monitored(nameWithOwner: string): boolean {
+	if (settings.owners.length === 0) return true;
+	const owner = nameWithOwner.split('/')[0].toLowerCase();
+	return settings.owners.some((o) => o.toLowerCase() === owner);
 }

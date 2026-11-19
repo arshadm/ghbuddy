@@ -3,6 +3,7 @@
 //! straight to api.github.com (GraphQL for reads that span repos, REST for
 //! diffs, reviews and Actions). The token never reaches the webview.
 
+use std::collections::HashMap;
 use std::process::Command;
 use std::sync::Mutex;
 
@@ -53,6 +54,11 @@ impl GitHub {
     /// Send a request with auth; on 401 the token is fetched again once
     /// (the user may have re-run `gh auth login`).
     async fn send(&self, make: impl Fn(&reqwest::Client) -> RequestBuilder) -> Result<Response> {
+        check(self.send_raw(make).await?).await
+    }
+
+    /// `send` without turning error statuses into errors.
+    async fn send_raw(&self, make: impl Fn(&reqwest::Client) -> RequestBuilder) -> Result<Response> {
         for attempt in 0..2 {
             let token = self.token().await?;
             let res = make(&self.http)
@@ -64,7 +70,7 @@ impl GitHub {
                 self.forget_token();
                 continue;
             }
-            return check(res).await;
+            return Ok(res);
         }
         unreachable!()
     }
@@ -93,6 +99,18 @@ impl GitHub {
         // header on cross-host redirects.
         let res = self.send(|c| c.get(&url).header("Accept", accept)).await?;
         Ok(res.text().await?)
+    }
+
+    /// A mutation: any GraphQL error fails it (partial data isn't a success).
+    async fn mutate(&self, query: &str, variables: Value) -> Result<Value> {
+        let body = json!({ "query": query, "variables": variables });
+        let res = self.send(|c| c.post(format!("{API}/graphql")).json(&body)).await?;
+        let mut v: Value = res.json().await?;
+        if let Some(errors) = v.get("errors").and_then(Value::as_array).filter(|e| !e.is_empty()) {
+            let msg: Vec<&str> = errors.iter().filter_map(|e| e.get("message").and_then(Value::as_str)).collect();
+            return Err(Error(format!("GitHub: {}", msg.join("; "))));
+        }
+        Ok(v["data"].take())
     }
 
     async fn graphql(&self, query: &str, variables: Value) -> Result<Value> {
@@ -173,18 +191,55 @@ fragment pr on PullRequest {
   commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
 }"#;
 
-/// Open PRs awaiting the viewer's review, and the viewer's own open PRs.
+/// GitHub search qualifiers limiting results to these owners (users or orgs);
+/// repeated `user:` qualifiers are OR'ed. Empty: every owner.
+fn owner_filter(owners: &[String]) -> Result<String> {
+    let mut out = String::new();
+    for o in owners {
+        let o = o.trim();
+        if o.is_empty() {
+            continue;
+        }
+        if !o.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+            return Err(Error(format!("Invalid owner name: {o}")));
+        }
+        out.push_str(" user:");
+        out.push_str(o);
+    }
+    Ok(out)
+}
+
+/// Open PRs awaiting the viewer's review, open PRs they reviewed, and their own
+/// open PRs, limited to `owners` when given.
 #[tauri::command]
-pub async fn inbox(gh: State<'_, GitHub>) -> Result<Value> {
+pub async fn inbox(gh: State<'_, GitHub>, owners: Vec<String>) -> Result<Value> {
+    let f = owner_filter(&owners)?;
     let query = format!(
-        r#"query {{
-          review: search(query: "is:pr is:open archived:false review-requested:@me", type: ISSUE, first: 50) {{ nodes {{ ...pr }} }}
-          reviewed: search(query: "is:pr is:open archived:false reviewed-by:@me -author:@me", type: ISSUE, first: 30) {{ nodes {{ ...pr }} }}
-          mine: search(query: "is:pr is:open archived:false author:@me", type: ISSUE, first: 50) {{ nodes {{ ...pr }} }}
+        r#"query($review: String!, $reviewed: String!, $mine: String!) {{
+          review: search(query: $review, type: ISSUE, first: 50) {{ nodes {{ ...pr }} }}
+          reviewed: search(query: $reviewed, type: ISSUE, first: 30) {{ nodes {{ ...pr }} }}
+          mine: search(query: $mine, type: ISSUE, first: 50) {{ nodes {{ ...pr }} }}
         }}
         {PR_FIELDS}"#
     );
-    gh.graphql(&query, json!({})).await
+    let base = "is:pr is:open archived:false";
+    let vars = json!({
+        "review": format!("{base} review-requested:@me{f}"),
+        "reviewed": format!("{base} reviewed-by:@me -author:@me{f}"),
+        "mine": format!("{base} author:@me{f}"),
+    });
+    gh.graphql(&query, vars).await
+}
+
+/// The viewer and the organizations they belong to: the owners Settings offers.
+#[tauri::command]
+pub async fn owners(gh: State<'_, GitHub>) -> Result<Vec<String>> {
+    let data = gh.graphql("query { viewer { login organizations(first: 100) { nodes { login } } } }", json!({})).await?;
+    let mut out: Vec<String> = data["viewer"]["login"].as_str().map(str::to_string).into_iter().collect();
+    if let Some(orgs) = data["viewer"]["organizations"]["nodes"].as_array() {
+        out.extend(orgs.iter().filter_map(|o| o["login"].as_str().map(str::to_string)));
+    }
+    Ok(out)
 }
 
 /// Repositories the viewer pushed to most recently (the Actions page's picker).
@@ -192,7 +247,7 @@ pub async fn inbox(gh: State<'_, GitHub>) -> Result<Value> {
 pub async fn recent_repos(gh: State<'_, GitHub>) -> Result<Value> {
     let data = gh
         .graphql(
-            "query { viewer { repositories(first: 40, orderBy: {field: PUSHED_AT, direction: DESC}, affiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER]) { nodes { nameWithOwner } } } }",
+            "query { viewer { repositories(first: 100, orderBy: {field: PUSHED_AT, direction: DESC}, affiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER]) { nodes { nameWithOwner } } } }",
             json!({}),
         )
         .await?;
@@ -206,10 +261,16 @@ pub async fn pr_detail(gh: State<'_, GitHub>, owner: String, repo: String, numbe
       repository(owner: $owner, name: $repo) {
         pullRequest(number: $number) {
           id number title body url state isDraft mergeable createdAt updatedAt
-          additions deletions changedFiles baseRefName headRefName headRefOid reviewDecision
+          additions deletions changedFiles baseRefName headRefName baseRefOid headRefOid reviewDecision
           author { login avatarUrl }
           reviewRequests(first: 20) { nodes { requestedReviewer { ... on User { login } ... on Team { name } } } }
           reviews(last: 30) { nodes { author { login avatarUrl } state body submittedAt } }
+          # Only the viewer sees their own pending (draft) review.
+          pending: reviews(states: PENDING, first: 1) { nodes { id body } }
+          reviewThreads(first: 100) { nodes {
+            id path line startLine diffSide isOutdated isResolved viewerCanReply viewerCanResolve viewerCanUnresolve
+            comments(first: 50) { nodes { id body createdAt state url viewerCanUpdate viewerCanDelete author { login avatarUrl } } }
+          } }
           comments(last: 30) { nodes { author { login avatarUrl } body createdAt } }
           files(first: 100) { nodes { path additions deletions changeType } }
           commits(last: 1) { nodes { commit { oid statusCheckRollup { state contexts(first: 50) { nodes {
@@ -228,48 +289,280 @@ pub async fn pr_detail(gh: State<'_, GitHub>, owner: String, repo: String, numbe
     Ok(pr)
 }
 
-/// The PR's unified diff.
+/// GitHub returns at most 3000 files for a PR (30 pages of 100).
+const MAX_FILE_PAGES: u32 = 30;
+
+/// The PR's changed files, each with its patch (GitHub leaves `patch` out for
+/// files too large to diff there; `file_diff` computes those). Unlike the
+/// whole-PR `.diff`, this has no 20,000-line limit.
 #[tauri::command]
-pub async fn pr_diff(gh: State<'_, GitHub>, owner: String, repo: String, number: u32) -> Result<String> {
+pub async fn pr_files(gh: State<'_, GitHub>, owner: String, repo: String, number: u32) -> Result<Vec<Value>> {
     let s = slug(&owner, &repo)?;
-    gh.rest_text(&format!("/repos/{s}/pulls/{number}"), "application/vnd.github.diff").await
+    let mut files: Vec<Value> = Vec::new();
+    for page in 1..=MAX_FILE_PAGES {
+        let v = gh.rest(Method::GET, &format!("/repos/{s}/pulls/{number}/files?per_page=100&page={page}"), None).await?;
+        let batch = v.as_array().cloned().unwrap_or_default();
+        let last = batch.len() < 100;
+        files.extend(batch);
+        if last {
+            break;
+        }
+    }
+    Ok(files)
 }
 
-#[derive(Debug, Deserialize, serde::Serialize)]
-pub struct ReviewComment {
+/// The merge base of `base` and `head` (what PR diffs are against). Compare can
+/// 404 at first for a fork's commits, so it is tried twice, then `base` is used.
+async fn merge_base(gh: &GitHub, s: &str, base: &str, head: &str) -> String {
+    for _ in 0..2 {
+        if let Ok(v) = gh.rest(Method::GET, &format!("/repos/{s}/compare/{base}...{head}?per_page=1"), None).await
+            && let Some(sha) = v["merge_base_commit"]["sha"].as_str()
+        {
+            return sha.to_string();
+        }
+    }
+    base.to_string()
+}
+
+/// The viewer's "viewed" state of each changed file (GitHub's per-file review
+/// checkbox): VIEWED, UNVIEWED, or DISMISSED (viewed, then changed since).
+#[tauri::command]
+pub async fn viewed_states(gh: State<'_, GitHub>, owner: String, repo: String, number: u32) -> Result<HashMap<String, String>> {
+    slug(&owner, &repo)?;
+    let query = r#"query($owner: String!, $repo: String!, $number: Int!, $after: String) {
+      repository(owner: $owner, name: $repo) { pullRequest(number: $number) {
+        files(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { path viewerViewedState } }
+      } }
+    }"#;
+    let mut states = HashMap::new();
+    let mut after: Option<String> = None;
+    for _ in 0..MAX_FILE_PAGES {
+        let mut data = gh.graphql(query, json!({ "owner": owner, "repo": repo, "number": number, "after": after })).await?;
+        let files = data["repository"]["pullRequest"]["files"].take();
+        for f in files["nodes"].as_array().into_iter().flatten() {
+            if let (Some(path), Some(state)) = (f["path"].as_str(), f["viewerViewedState"].as_str()) {
+                states.insert(path.to_string(), state.to_string());
+            }
+        }
+        match (files["pageInfo"]["hasNextPage"].as_bool(), files["pageInfo"]["endCursor"].as_str()) {
+            (Some(true), Some(cursor)) => after = Some(cursor.to_string()),
+            _ => break,
+        }
+    }
+    Ok(states)
+}
+
+/// Mark a file viewed (reviewed) or not, as GitHub's "Viewed" checkbox does.
+#[tauri::command]
+pub async fn set_viewed(gh: State<'_, GitHub>, pr_id: String, path: String, viewed: bool) -> Result<()> {
+    let m = if viewed { "markFileAsViewed" } else { "unmarkFileAsViewed" };
+    gh.mutate(
+        &format!("mutation($pr: ID!, $path: String!) {{ {m}(input: {{pullRequestId: $pr, path: $path}}) {{ clientMutationId }} }}"),
+        json!({ "pr": pr_id, "path": path }),
+    )
+    .await?;
+    Ok(())
+}
+
+/// A file's contents at `rev`, or None where it doesn't exist (added or deleted file).
+async fn file_at(gh: &GitHub, s: &str, path: &str, rev: &str) -> Result<Option<Vec<u8>>> {
+    let url = format!("{API}/repos/{s}/contents/{}?ref={rev}", urlencode(path));
+    let res = gh.send_raw(|c| c.get(&url).header("Accept", "application/vnd.github.raw+json")).await?;
+    if res.status() == StatusCode::NOT_FOUND {
+        return Ok(None);
+    }
+    Ok(Some(check(res).await?.bytes().await?.to_vec()))
+}
+
+fn text(bytes: Option<Vec<u8>>) -> Result<String> {
+    let bytes = bytes.unwrap_or_default();
+    if bytes.contains(&0) {
+        return Err("Binary file".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "Not a text file (not UTF-8)".into())
+}
+
+/// Hunks (`@@ … @@` and the lines after) between two texts, like a GitHub patch.
+fn unified(old: &str, new: &str) -> String {
+    similar::TextDiff::from_lines(old, new).unified_diff().context_radius(3).to_string()
+}
+
+/// The patch of one file GitHub didn't diff (too large): both versions are
+/// fetched and diffed here.
+#[tauri::command]
+pub async fn file_diff(
+    gh: State<'_, GitHub>,
+    owner: String,
+    repo: String,
+    path: String,
+    old_path: Option<String>,
+    base: String,
+    head: String,
+) -> Result<String> {
+    let s = slug(&owner, &repo)?;
+    sha(&base)?;
+    sha(&head)?;
+    let old_path = old_path.unwrap_or_else(|| path.clone());
+    let base = merge_base(&gh, &s, &base, &head).await;
+    let (old, new) = tokio::join!(file_at(&gh, &s, &old_path, &base), file_at(&gh, &s, &path, &head));
+    let (old, new) = (text(old?)?, text(new?)?);
+    tauri::async_runtime::spawn_blocking(move || unified(&old, &new)).await.map_err(|e| Error(e.to_string()))
+}
+
+/// A text file's contents at commit `rev` (for Claude's file review).
+#[tauri::command]
+pub async fn file_content(gh: State<'_, GitHub>, owner: String, repo: String, path: String, rev: String) -> Result<String> {
+    let s = slug(&owner, &repo)?;
+    sha(&rev)?;
+    match file_at(&gh, &s, &path, &rev).await? {
+        Some(bytes) => text(Some(bytes)),
+        None => Err(Error(format!("{path} doesn't exist at {}", &rev[..7.min(rev.len())]))),
+    }
+}
+
+/// Commit ids go into URL paths: hex only.
+fn sha(s: &str) -> Result<()> {
+    if (7..=64).contains(&s.len()) && s.chars().all(|c| c.is_ascii_hexdigit()) { Ok(()) } else { Err(Error(format!("Invalid commit id: {s}"))) }
+}
+
+// ── Reviews: GitHub's pending (draft) reviews ───────────────────────────────
+// Comments go into the viewer's pending review as they are written (saved on
+// GitHub, visible only to them, also on github.com) and are published when the
+// review is submitted. Ids are GraphQL node ids from `pr_detail`.
+
+const DIFF_SIDES: [&str; 2] = ["LEFT", "RIGHT"];
+const EVENTS: [&str; 3] = ["APPROVE", "REQUEST_CHANGES", "COMMENT"];
+
+/// The viewer's pending review: `review_id` if there is one, else a new one on `commit`.
+async fn pending_review(gh: &GitHub, pr_id: &str, review_id: Option<String>, commit: &str) -> Result<String> {
+    if let Some(id) = review_id.filter(|id| !id.is_empty()) {
+        return Ok(id);
+    }
+    sha(commit)?;
+    let v = gh
+        .mutate(
+            "mutation($pr: ID!, $commit: GitObjectID) { addPullRequestReview(input: {pullRequestId: $pr, commitOID: $commit}) { pullRequestReview { id } } }",
+            json!({ "pr": pr_id, "commit": commit }),
+        )
+        .await?;
+    v["addPullRequestReview"]["pullRequestReview"]["id"].as_str().map(str::to_string).ok_or_else(|| "GitHub didn't create a draft review".into())
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewComment {
+    pr_id: String,
+    review_id: Option<String>,
+    commit: String,
     path: String,
     line: u32,
-    /// "LEFT" (deleted lines) or "RIGHT" (added and context lines).
+    /// "LEFT" (old file) or "RIGHT" (new file).
     side: String,
     body: String,
 }
 
-/// Submit a review: `event` is APPROVE, REQUEST_CHANGES or COMMENT, with
-/// optional line comments.
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ReviewInput {
-    owner: String,
-    repo: String,
-    number: u32,
-    event: String,
-    body: String,
-    commit_id: Option<String>,
-    comments: Vec<ReviewComment>,
+/// Start a comment thread on a diff line, in the pending review (created if
+/// needed). Returns the pending review's id.
+#[tauri::command]
+pub async fn review_comment(gh: State<'_, GitHub>, comment: NewComment) -> Result<String> {
+    if !DIFF_SIDES.contains(&comment.side.as_str()) {
+        return Err(Error(format!("Unknown diff side {}", comment.side)));
+    }
+    let review = pending_review(&gh, &comment.pr_id, comment.review_id, &comment.commit).await?;
+    gh.mutate(
+        "mutation($review: ID!, $path: String!, $line: Int!, $side: DiffSide!, $body: String!) {
+          addPullRequestReviewThread(input: {pullRequestReviewId: $review, path: $path, line: $line, side: $side, body: $body}) { thread { id } }
+        }",
+        json!({ "review": review, "path": comment.path, "line": comment.line, "side": comment.side, "body": comment.body }),
+    )
+    .await?;
+    Ok(review)
+}
+
+/// Reply to a thread, in the pending review (created if needed). Returns its id.
+#[tauri::command]
+pub async fn review_reply(gh: State<'_, GitHub>, pr_id: String, review_id: Option<String>, commit: String, thread_id: String, body: String) -> Result<String> {
+    let review = pending_review(&gh, &pr_id, review_id, &commit).await?;
+    gh.mutate(
+        "mutation($review: ID!, $thread: ID!, $body: String!) {
+          addPullRequestReviewThreadReply(input: {pullRequestReviewId: $review, pullRequestReviewThreadId: $thread, body: $body}) { comment { id } }
+        }",
+        json!({ "review": review, "thread": thread_id, "body": body }),
+    )
+    .await?;
+    Ok(review)
 }
 
 #[tauri::command]
-pub async fn pr_review(gh: State<'_, GitHub>, review: ReviewInput) -> Result<Value> {
-    let ReviewInput { owner, repo, number, event, body, commit_id, comments } = review;
-    let s = slug(&owner, &repo)?;
-    if !matches!(event.as_str(), "APPROVE" | "REQUEST_CHANGES" | "COMMENT") {
+pub async fn review_edit_comment(gh: State<'_, GitHub>, comment_id: String, body: String) -> Result<()> {
+    gh.mutate(
+        "mutation($id: ID!, $body: String!) { updatePullRequestReviewComment(input: {pullRequestReviewCommentId: $id, body: $body}) { pullRequestReviewComment { id } } }",
+        json!({ "id": comment_id, "body": body }),
+    )
+    .await?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn review_delete_comment(gh: State<'_, GitHub>, comment_id: String) -> Result<()> {
+    gh.mutate("mutation($id: ID!) { deletePullRequestReviewComment(input: {id: $id}) { clientMutationId } }", json!({ "id": comment_id })).await?;
+    Ok(())
+}
+
+/// Save the pending review's summary (so it survives like the comments do).
+#[tauri::command]
+pub async fn review_save_body(gh: State<'_, GitHub>, review_id: String, body: String) -> Result<()> {
+    gh.mutate(
+        "mutation($id: ID!, $body: String!) { updatePullRequestReview(input: {pullRequestReviewId: $id, body: $body}) { pullRequestReview { id } } }",
+        json!({ "id": review_id, "body": body }),
+    )
+    .await?;
+    Ok(())
+}
+
+/// Publish the review: the pending one if there is one (with its comments),
+/// else a new review with just the summary.
+#[tauri::command]
+pub async fn review_submit(gh: State<'_, GitHub>, pr_id: String, review_id: Option<String>, commit: String, event: String, body: String) -> Result<()> {
+    if !EVENTS.contains(&event.as_str()) {
         return Err(Error(format!("Unknown review event {event}")));
     }
-    let mut payload = json!({ "event": event, "body": body, "comments": comments });
-    if let Some(c) = commit_id {
-        payload["commit_id"] = json!(c);
+    match review_id.filter(|id| !id.is_empty()) {
+        Some(id) => {
+            gh.mutate(
+                "mutation($id: ID!, $event: PullRequestReviewEvent!, $body: String) {
+                  submitPullRequestReview(input: {pullRequestReviewId: $id, event: $event, body: $body}) { pullRequestReview { id } }
+                }",
+                json!({ "id": id, "event": event, "body": body }),
+            )
+            .await?;
+        }
+        None => {
+            sha(&commit)?;
+            gh.mutate(
+                "mutation($pr: ID!, $commit: GitObjectID, $event: PullRequestReviewEvent!, $body: String) {
+                  addPullRequestReview(input: {pullRequestId: $pr, commitOID: $commit, event: $event, body: $body}) { pullRequestReview { id } }
+                }",
+                json!({ "pr": pr_id, "commit": commit, "event": event, "body": body }),
+            )
+            .await?;
+        }
     }
-    gh.rest(Method::POST, &format!("/repos/{s}/pulls/{number}/reviews"), Some(payload)).await
+    Ok(())
+}
+
+/// Throw the pending review away, with all its comments.
+#[tauri::command]
+pub async fn review_discard(gh: State<'_, GitHub>, review_id: String) -> Result<()> {
+    gh.mutate("mutation($id: ID!) { deletePullRequestReview(input: {pullRequestReviewId: $id}) { clientMutationId } }", json!({ "id": review_id })).await?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn thread_resolve(gh: State<'_, GitHub>, thread_id: String, resolved: bool) -> Result<()> {
+    let m = if resolved { "resolveReviewThread" } else { "unresolveReviewThread" };
+    gh.mutate(&format!("mutation($id: ID!) {{ {m}(input: {{threadId: $id}}) {{ thread {{ id }} }} }}"), json!({ "id": thread_id })).await?;
+    Ok(())
 }
 
 /// Recent workflow runs, optionally for one branch.
@@ -333,6 +626,29 @@ mod tests {
         assert!(slug("a/b", "x").is_err());
         assert!(slug("a", "x?y").is_err());
         assert!(slug("", "x").is_err());
+    }
+
+    #[test]
+    fn owner_filter_builds_qualifiers() {
+        let o = |v: &[&str]| owner_filter(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        assert_eq!(o(&[]).unwrap(), "");
+        assert_eq!(o(&["arshadm", " teenygrad ", ""]).unwrap(), " user:arshadm user:teenygrad");
+        assert!(o(&["a b"]).is_err());
+        assert!(o(&["x\" is:closed"]).is_err());
+    }
+
+    #[test]
+    fn unified_matches_patch_format() {
+        let d = unified("a\nb\nc\n", "a\nB\nc\nd\n");
+        assert_eq!(d, "@@ -1,3 +1,4 @@\n a\n-b\n+B\n c\n+d\n");
+        assert_eq!(unified("", "x\n"), "@@ -0,0 +1 @@\n+x\n");
+    }
+
+    #[test]
+    fn sha_is_hex() {
+        assert!(sha("6bacd2c").is_ok());
+        assert!(sha("main").is_err());
+        assert!(sha("abc/../x").is_err());
     }
 
     #[test]

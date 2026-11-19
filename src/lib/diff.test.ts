@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDiff } from './diff';
+import { joinPatches, parseDiff, parseHunks, splitRows } from './diff';
 
 const sample = `diff --git a/src/a.ts b/src/a.ts
 index 111..222 100644
@@ -63,5 +63,40 @@ describe('parseDiff', () => {
 	it('handles added and deleted files', () => {
 		expect(files[1].hunks[0].lines).toEqual([{ kind: 'add', text: 'hello', new: 1 }]);
 		expect(files[2].hunks[0].lines).toEqual([{ kind: 'del', text: 'bye', old: 1 }]);
+	});
+});
+
+describe('parseHunks', () => {
+	it('parses a GitHub file patch', () => {
+		const h = parseHunks('@@ -1,2 +1,2 @@\n a\n-b\n+c');
+		expect(h).toHaveLength(1);
+		expect(h[0].lines.map((l) => [l.kind, l.old, l.new])).toEqual([
+			['ctx', 1, 1],
+			['del', 2, undefined],
+			['add', undefined, 2],
+		]);
+	});
+});
+
+describe('splitRows', () => {
+	it('pairs deletions with the additions after them', () => {
+		const lines = parseHunks('@@ -1,4 +1,3 @@\n a\n-b\n-c\n+B\n d\n+e')[0].lines;
+		expect(splitRows(lines).map((r) => [r.left?.text, r.right?.text])).toEqual([
+			['a', 'a'],
+			['b', 'B'],
+			['c', undefined],
+			['d', 'd'],
+			[undefined, 'e'],
+		]);
+	});
+});
+
+describe('joinPatches', () => {
+	it('round-trips through parseDiff', () => {
+		const text = joinPatches([{ path: 'x.ts', patch: '@@ -1 +1 @@\n-a\n+b' }, { path: 'n.ts', oldPath: 'o.ts', patch: '@@ -1 +1 @@\n-c\n+d' }]);
+		expect(parseDiff(text).map((f) => [f.path, f.oldPath, f.additions])).toEqual([
+			['x.ts', 'x.ts', 1],
+			['n.ts', 'o.ts', 1],
+		]);
 	});
 });
