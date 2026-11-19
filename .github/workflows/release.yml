@@ -1,0 +1,71 @@
+# Push a tag vX.Y.Z (matching tauri.conf.json's version) to build every bundle
+# into a draft GitHub release:
+#   macOS  universal .app (tar.gz) and .dmg
+#   Linux  .deb, .rpm and .AppImage, for x86_64 and arm64
+# Review the draft, then publish it; install.sh installs from the latest release.
+#
+# macOS signing and notarization are optional: set the APPLE_* secrets
+# (see https://v2.tauri.app/distribute/sign/macos/) and they are used.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos
+            os: macos-latest
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            rust-targets: ""
+            args: ""
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            rust-targets: ""
+            args: ""
+    name: build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev patchelf rpm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+      - uses: swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          workspaces: "./src-tauri -> target"
+          shared-key: release-${{ matrix.name }}
+      - run: bun install --frozen-lockfile
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          tauriScript: bunx tauri
+          args: ${{ matrix.args }}
+          tagName: ${{ github.ref_name }}
+          releaseName: GHBuddy ${{ github.ref_name }}
+          releaseBody: See the assets below. Linux: `curl -fsSL https://raw.githubusercontent.com/arshadm/ghbuddy/main/install.sh | sh`
+          releaseDraft: true
+          prerelease: false

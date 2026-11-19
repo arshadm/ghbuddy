@@ -1,0 +1,43 @@
+mod claude;
+mod error;
+mod github;
+mod shell;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    linux_webview_env();
+
+    tauri::Builder::default()
+        .plugin(tauri_plugin_window_state::Builder::new().build())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_store::Builder::default().build())
+        .manage(github::GitHub::default())
+        .manage(claude::ClaudeState::default())
+        .invoke_handler(tauri::generate_handler![
+            github::auth_status,
+            github::inbox,
+            github::recent_repos,
+            github::pr_detail,
+            github::pr_diff,
+            github::pr_review,
+            github::runs,
+            github::run_jobs,
+            github::job_log,
+            github::run_action,
+            claude::claude_locate,
+            claude::claude_review,
+            claude::claude_cancel,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running GHBuddy");
+}
+
+/// WebKitGTK's DMA-BUF renderer shows a blank window on many X11 setups
+/// (NVIDIA drivers, VMs, remote X). Turn it off unless the user chose otherwise.
+fn linux_webview_env() {
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        // SAFETY: called first thing in `run`, before any other thread starts.
+        unsafe { std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1") };
+    }
+}
