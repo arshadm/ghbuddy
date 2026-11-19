@@ -11,13 +11,16 @@
 
 	let inbox = $state<Inbox | null>(null);
 	let loading = $state(false);
+	let updated = $state<Date | null>(null);
 	let error = $state('');
 
 	async function load() {
+		if (loading) return;
 		loading = true;
 		try {
 			inbox = await gh.inbox($state.snapshot(settings.owners));
 			error = '';
+			updated = new Date();
 			// Forget in-progress PRs that were merged or closed.
 			const kept = pruneInProgress(settings.inProgress, layout(inbox, settings.inProgress, settings.prOrder), monitored);
 			if (kept.length !== settings.inProgress.length) void saveSetting('inProgress', kept);
@@ -53,7 +56,7 @@
 	}
 </script>
 
-<PageHeader title="Inbox" {loading}>
+<PageHeader title="Inbox" {loading} {updated}>
 	{#if settings.owners.length}
 		<a href="/settings" class="truncate text-sm text-muted hover:text-fg" title="Monitored owners (change in Settings)">{settings.owners.join(', ')}</a>
 	{/if}

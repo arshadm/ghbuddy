@@ -32,6 +32,7 @@
 	const isReviewed = (path: string) => viewed[path] === 'VIEWED';
 	let diffScroller = $state<HTMLElement | null>(null);
 	let loading = $state(false);
+	let updated = $state<Date | null>(null);
 	let error = $state('');
 	let tab = $state<'conversation' | 'files'>('conversation');
 	let reviewBody = $state('');
@@ -46,7 +47,14 @@
 		review.pr = pr;
 	});
 
+	/** The PR being fetched: a refresh while it's in flight is skipped, and a
+	 *  result for a PR already navigated away from is dropped. */
+	let loadingFor: string | null = null;
+
 	async function load() {
+		const key = `${nameWithOwner}#${number}`;
+		if (loadingFor === key) return;
+		loadingFor = key;
 		loading = true;
 		try {
 			const [d, f, v] = await Promise.all([
@@ -55,6 +63,7 @@
 				// Not fatal: without it every file just shows as not reviewed.
 				gh.viewedStates(repo, number).catch(() => ({}) as Record<string, ViewedState>),
 			]);
+			if (loadingFor !== key) return;
 			if (pr?.headRefOid !== d.headRefOid) computed = {};
 			pr = d;
 			files = f;
@@ -63,10 +72,14 @@
 				selected = (ordered.find((x) => !isReviewed(x.filename)) ?? ordered[0])?.filename ?? null;
 			}
 			error = '';
+			updated = new Date();
 		} catch (e) {
-			error = errorText(e);
+			if (loadingFor === key) error = errorText(e);
 		} finally {
-			loading = false;
+			if (loadingFor === key) {
+				loadingFor = null;
+				loading = false;
+			}
 		}
 	}
 
@@ -271,7 +284,7 @@
 
 <!-- A full-height column: the header and tabs stay put, each tab's content scrolls in its own area. -->
 <div class="flex h-full flex-col">
-<PageHeader title={pr ? `${pr.title}` : `${nameWithOwner}#${number}`} {loading}>
+<PageHeader title={pr ? `${pr.title}` : `${nameWithOwner}#${number}`} {loading} {updated}>
 	{#if pr}
 		<a href={`/actions?repo=${encodeURIComponent(nameWithOwner)}&branch=${encodeURIComponent(pr.headRefName)}`} class="rounded-md border border-line px-2 py-1 text-sm">Runs</a>
 		<a href={pr.url} class="rounded-md border border-line px-2 py-1 text-sm">Open on GitHub</a>

@@ -19,6 +19,7 @@
 	let jobs = $state<Job[]>([]);
 	let log = $state<{ job: Job; text: string } | null>(null);
 	let loading = $state(false);
+	let updated = $state<Date | null>(null);
 	let error = $state('');
 	let repoInput = $state('');
 	let branchInput = $state('');
@@ -31,10 +32,12 @@
 	const choices = $derived([...new Set([...settings.recentRepos, ...pushed])].filter(monitored));
 
 	async function loadRuns() {
+		if (loading) return;
 		loading = true;
 		try {
 			runs = await gh.runs(repo, branch);
 			error = '';
+			updated = new Date();
 			rememberRepo(nameWithOwner);
 			if (selected) {
 				selected = runs.find((r) => r.id === selected!.id) ?? null;
@@ -96,7 +99,7 @@
 	const runState = (r: { status: string; conclusion: string | null }) => (r.status === 'completed' ? r.conclusion : r.status);
 </script>
 
-<PageHeader title={nameWithOwner ? `Actions · ${nameWithOwner}` : 'Actions'} {loading}>
+<PageHeader title={nameWithOwner ? `Actions · ${nameWithOwner}` : 'Actions'} {loading} {updated}>
 	<form class="flex gap-2" onsubmit={open}>
 		<input class="w-56 rounded-md border border-line bg-bg px-2 py-1" placeholder="owner/repo" list="repo-choices" bind:value={repoInput} />
 		<datalist id="repo-choices">
