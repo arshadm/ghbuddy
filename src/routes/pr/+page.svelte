@@ -1,7 +1,7 @@
 <!-- One pull request: conversation, files changed (with line comments), checks, review, Claude. -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { errorText, gh, parseRepo, type PrDetail, type PrFile, type ViewedState } from '#lib/api.js';
+	import { errorText, gh, notes, parseRepo, type PrDetail, type PrFile, type ViewedState } from '#lib/api.js';
 	import { joinPatches, parseHunks, type Hunk } from '#lib/diff.js';
 	import { fileTree, treeOrder } from '#lib/filetree.js';
 	import { markdown } from '#lib/markdown.js';
@@ -14,6 +14,7 @@
 	import ContextMenu, { type MenuItem } from '#lib/components/ContextMenu.svelte';
 	import FileNav from '#lib/components/FileNav.svelte';
 	import FileReviewDialog from '#lib/components/FileReviewDialog.svelte';
+	import NoteEditor from '#lib/components/NoteEditor.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import ReviewBox from '#lib/components/ReviewBox.svelte';
 	import StatusIcon from '#lib/components/StatusIcon.svelte';
@@ -34,7 +35,9 @@
 	let loading = $state(false);
 	let updated = $state<Date | null>(null);
 	let error = $state('');
-	let tab = $state<'conversation' | 'files'>('conversation');
+	let tab = $state<'conversation' | 'files' | 'notes'>('conversation');
+	/** The PR has notes (the Notes tab shows a dot). */
+	let hasNote = $state(false);
 	let reviewBody = $state('');
 	let notice = $state('');
 
@@ -63,6 +66,10 @@
 				// Not fatal: without it every file just shows as not reviewed.
 				gh.viewedStates(repo, number).catch(() => ({}) as Record<string, ViewedState>),
 			]);
+			notes
+				.load(repo, number)
+				.then((n) => (hasNote = n.text.trim() !== ''))
+				.catch(() => {});
 			if (loadingFor !== key) return;
 			if (pr?.headRefOid !== d.headRefOid) computed = {};
 			pr = d;
@@ -310,6 +317,10 @@
 			Files changed <span class="rounded-full bg-panel px-1.5 text-xs">{pr.changedFiles}</span>
 			<span class="ml-1 font-mono text-xs"><span class="text-ok">+{pr.additions}</span> <span class="text-bad">−{pr.deletions}</span></span>
 		</button>
+		<button class="-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 {tab === 'notes' ? 'border-accent font-medium' : 'border-transparent text-muted'}" onclick={() => (tab = 'notes')}>
+			Notes
+			{#if hasNote}<span class="size-1.5 rounded-full bg-accent" title="This PR has notes"></span>{/if}
+		</button>
 		<div class="ml-auto flex items-center gap-2 pb-1.5 text-sm">
 			{#if tab === 'files'}
 				<div class="flex overflow-hidden rounded-md border border-line" role="group" aria-label="Diff layout">
@@ -357,6 +368,15 @@
 			{/each}
 			</div>
 			{#if settings.sidePanel}{@render side()}{/if}
+		</div>
+	{:else if tab === 'notes'}
+		<div class="grid min-h-0 flex-1 gap-6 px-6 py-5 {settings.sidePanel ? 'grid-cols-[minmax(0,1fr)_22rem]' : ''}">
+			<div class="flex min-h-0 min-w-0 flex-col">
+				{#key `${nameWithOwner}#${number}`}
+					<NoteEditor {repo} {number} title={pr.title} url={pr.url} fill onsaved={(text) => (hasNote = text.trim() !== '')} />
+				{/key}
+			</div>
+			{#if settings.sidePanel}<div class="min-h-0 overflow-y-auto">{@render side()}</div>{/if}
 		</div>
 	{:else}
 		<div

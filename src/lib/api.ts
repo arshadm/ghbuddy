@@ -197,3 +197,13 @@ export const claude = {
 export function errorText(e: unknown): string {
 	return typeof e === 'string' ? e : e instanceof Error ? e.message : JSON.stringify(e);
 }
+
+export type NotesLocation = { dir: string; defaultDir: string; isDefault: boolean; icloud: boolean };
+
+/** Per-PR notes: Markdown files in GHBuddy's data folder (iCloud Drive on macOS by default). */
+export const notes = {
+	load: (r: Repo, number: number) => invoke<{ text: string; updated: number | null }>('note_load', { owner: r.owner, repo: r.name, number }),
+	save: (r: Repo, number: number, text: string) => invoke<void>('note_save', { owner: r.owner, repo: r.name, number, text }),
+	location: () => invoke<NotesLocation>('notes_location'),
+	setLocation: (dir: string | null) => invoke<NotesLocation>('notes_set_location', { dir }),
+};

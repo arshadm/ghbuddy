@@ -24,6 +24,8 @@
 		const mod = mac ? e.metaKey : e.ctrlKey;
 		if (!mod) return;
 		if (e.key === 'b') {
+			// In text (the notes editor, inputs) ⌘B is bold, not the sidebar.
+			if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable="true"]')) return;
 			e.preventDefault();
 			toggleNav();
 		} else if (e.key === 'r') {

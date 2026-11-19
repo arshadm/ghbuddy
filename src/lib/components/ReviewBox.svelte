@@ -2,6 +2,7 @@
 <script lang="ts">
 	import type { ReviewEvent } from '#lib/api.js';
 	import type { ReviewSession } from '#lib/review.svelte.js';
+	import { ask } from '@tauri-apps/plugin-dialog';
 
 	let { review, body = $bindable(''), onsubmitted }: { review: ReviewSession; body?: string; onsubmitted: () => void } = $props();
 
@@ -33,7 +34,8 @@
 
 	async function discard() {
 		const n = review.pendingCount;
-		if (!confirm(`Discard your draft review${n ? ` and its ${n} pending comment${n === 1 ? '' : 's'}` : ''}? This can't be undone.`)) return;
+		const what = `your draft review${n ? ` and its ${n} pending comment${n === 1 ? '' : 's'}` : ''}`;
+		if (!(await ask(`Discard ${what}? This can't be undone.`, { title: 'Discard review', kind: 'warning', okLabel: 'Discard' }))) return;
 		if (await review.discard()) {
 			body = '';
 			seeded = null;

@@ -4,6 +4,7 @@
 	import { markdown } from '#lib/markdown.js';
 	import type { ReviewSession } from '#lib/review.svelte.js';
 	import { ago } from '#lib/time.js';
+	import { ask } from '@tauri-apps/plugin-dialog';
 	import { untrack } from 'svelte';
 
 	let { thread, review }: { thread: ReviewThread; review: ReviewSession } = $props();
@@ -57,7 +58,7 @@
 							<button class="text-muted hover:text-fg" title="Edit" aria-label="Edit comment" onclick={() => ((editing = c.id), (editText = c.body))}><span class="icon-[lucide--pencil] size-3.5"></span></button>
 						{/if}
 						{#if c.viewerCanDelete}
-							<button class="text-muted hover:text-bad" title="Delete" aria-label="Delete comment" disabled={review.busy} onclick={() => confirm('Delete this comment?') && review.remove(c.id)}><span class="icon-[lucide--trash-2] size-3.5"></span></button>
+							<button class="text-muted hover:text-bad" title="Delete" aria-label="Delete comment" disabled={review.busy} onclick={async () => (await ask('Delete this comment?', { title: 'Delete comment', kind: 'warning', okLabel: 'Delete' })) && review.remove(c.id)}><span class="icon-[lucide--trash-2] size-3.5"></span></button>
 						{/if}
 					</span>
 				</div>

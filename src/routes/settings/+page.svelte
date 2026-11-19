@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { claude, errorText, gh } from '#lib/api.js';
+	import { claude, errorText, gh, notes, type NotesLocation } from '#lib/api.js';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { checkAuth, session } from '#lib/session.svelte.js';
 	import { saveSetting, settings, type Theme } from '#lib/settings.svelte.js';
@@ -8,6 +8,21 @@
 	let claudePath = $state(settings.claudePath);
 	let claudeModel = $state(settings.claudeModel);
 	let claudeStatus = $state('');
+
+	// Where per-PR notes are kept.
+	let notesLoc = $state<NotesLocation | null>(null);
+	let notesDir = $state('');
+	let notesError = $state('');
+	notes.location().then((l) => ((notesLoc = l), (notesDir = l.isDefault ? '' : l.dir))).catch((e) => (notesError = errorText(e)));
+	async function setNotesDir(dir: string | null) {
+		notesError = '';
+		try {
+			notesLoc = await notes.setLocation(dir);
+			notesDir = notesLoc.isDefault ? '' : notesLoc.dir;
+		} catch (e) {
+			notesError = errorText(e);
+		}
+	}
 
 	// Monitored owners: the viewer and their orgs are offered; others can be typed in.
 	let known = $state<string[]>([]);
@@ -108,6 +123,28 @@
 			{/if}
 		</form>
 		{#if ownerError}<p class="mt-1 text-sm text-bad">{ownerError}</p>{/if}
+	</section>
+
+	<section>
+		<h2 class="mb-2 font-semibold">Notes</h2>
+		<p class="mb-2 text-sm text-muted">
+			Each PR's notes are a Markdown file in <code>notes/&lt;owner&gt;/&lt;repo&gt;/&lt;number&gt;.md</code> inside this folder.
+			By default it's in iCloud Drive on macOS (synced and backed up), like xivly's library, and in Documents elsewhere.
+		</p>
+		{#if notesLoc}
+			<p class="mb-2 flex items-center gap-2 text-sm">
+				<span class="{notesLoc.icloud ? 'icon-[lucide--cloud]' : 'icon-[lucide--folder]'} size-4 text-muted"></span>
+				<code class="min-w-0 truncate" title={notesLoc.dir}>{notesLoc.dir}</code>
+				{#if notesLoc.icloud}<span class="shrink-0 rounded bg-ok/15 px-1.5 text-xs text-ok">iCloud</span>{/if}
+			</p>
+		{/if}
+		<label class="block text-sm" for="notes-dir">Folder (leave empty for the default)</label>
+		<div class="mt-1 flex gap-2">
+			<input id="notes-dir" class="flex-1 rounded-md border border-line bg-bg px-2 py-1 font-mono" placeholder={notesLoc?.defaultDir ?? ''} bind:value={notesDir} />
+			<button class="rounded-md bg-accent px-3 py-1 text-white" onclick={() => setNotesDir(notesDir)}>Save</button>
+		</div>
+		<p class="mt-1 text-xs text-muted">Changing it doesn't move existing notes; copy the <code>notes</code> folder over if you want them.</p>
+		{#if notesError}<p class="mt-1 text-sm text-bad">{notesError}</p>{/if}
 	</section>
 
 	<section>

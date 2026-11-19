@@ -1,6 +1,7 @@
 mod claude;
 mod error;
 mod github;
+mod notes;
 mod shell;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -10,6 +11,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_window_state::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .manage(github::GitHub::default())
         .manage(claude::ClaudeState::default())
@@ -36,6 +38,10 @@ pub fn run() {
             github::run_jobs,
             github::job_log,
             github::run_action,
+            notes::note_load,
+            notes::note_save,
+            notes::notes_location,
+            notes::notes_set_location,
             claude::claude_locate,
             claude::claude_review,
             claude::claude_cancel,
