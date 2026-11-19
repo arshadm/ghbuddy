@@ -6,7 +6,8 @@
 	import { reviewPrompt, reviewSystemPrompt } from '#lib/review-prompt.js';
 	import { onDestroy } from 'svelte';
 
-	let { pr, diff, onuse }: { pr: PrDetail; diff: string; onuse: (text: string) => void } = $props();
+	/** `diff`: builds the PR's whole diff (called when a review starts). */
+	let { pr, diff, onuse }: { pr: PrDetail; diff: () => string; onuse: (text: string) => void } = $props();
 
 	let focus = $state('');
 	const run = new ClaudeRun();
@@ -20,7 +21,7 @@
 		{#if run.running}
 			<button class="flex-1 rounded-md border border-line px-3 py-1.5" onclick={() => run.cancel()}>Stop</button>
 		{:else}
-			<button class="flex-1 rounded-md bg-accent px-3 py-1.5 text-white disabled:opacity-50" disabled={!diff} onclick={() => run.start(reviewPrompt(pr, diff, focus), reviewSystemPrompt)}>
+			<button class="flex-1 rounded-md bg-accent px-3 py-1.5 text-white disabled:opacity-50" onclick={() => run.start(reviewPrompt(pr, diff(), focus), reviewSystemPrompt)}>
 				{run.text ? 'Review again' : 'Review with Claude'}
 			</button>
 		{/if}

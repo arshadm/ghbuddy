@@ -131,3 +131,42 @@ export function joinPatches(files: { path: string; oldPath?: string; patch?: str
 		})
 		.join('');
 }
+
+/** One rendered row of a diff view: a hunk header, a split row, or a unified line. */
+export type ViewRow =
+	| { k: 'hunk'; header: string }
+	| { k: 'split'; row: SplitRow }
+	| { k: 'line'; line: DiffLine };
+
+/** The rows a file's diff shows, in order, for either layout. */
+export function viewRows(hunks: Hunk[], mode: 'split' | 'unified'): ViewRow[] {
+	const out: ViewRow[] = [];
+	for (const h of hunks) {
+		out.push({ k: 'hunk', header: h.header });
+		if (mode === 'split') for (const row of splitRows(h.lines)) out.push({ k: 'split', row });
+		else for (const line of h.lines) out.push({ k: 'line', line });
+	}
+	return out;
+}
+
+/** Comment anchors ("SIDE:line") a row carries: deleted lines are LEFT (old),
+ *  added RIGHT (new), context lines both. */
+export function rowAnchors(r: ViewRow): string[] {
+	const of = (l: DiffLine | undefined, side?: 'LEFT' | 'RIGHT'): string[] => {
+		if (!l) return [];
+		if (side) return [side === 'LEFT' ? `LEFT:${l.old}` : `RIGHT:${l.new}`];
+		if (l.kind === 'del') return [`LEFT:${l.old}`];
+		if (l.kind === 'add') return [`RIGHT:${l.new}`];
+		return [`LEFT:${l.old}`, `RIGHT:${l.new}`];
+	};
+	if (r.k === 'split') return [...of(r.row.right, 'RIGHT'), ...of(r.row.left, 'LEFT')];
+	if (r.k === 'line') return of(r.line);
+	return [];
+}
+
+/** `items` in consecutive chunks of `size`. */
+export function chunk<T>(items: T[], size: number): T[][] {
+	const out: T[][] = [];
+	for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+	return out;
+}

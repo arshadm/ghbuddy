@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joinPatches, parseDiff, parseHunks, splitRows } from './diff';
+import { chunk, joinPatches, parseDiff, parseHunks, rowAnchors, splitRows, viewRows } from './diff';
 
 const sample = `diff --git a/src/a.ts b/src/a.ts
 index 111..222 100644
@@ -98,5 +98,23 @@ describe('joinPatches', () => {
 			['x.ts', 'x.ts', 1],
 			['n.ts', 'o.ts', 1],
 		]);
+	});
+});
+
+describe('viewRows / rowAnchors / chunk', () => {
+	const hunks = parseHunks('@@ -1,2 +1,2 @@\n a\n-b\n+c');
+	it('lays out both modes', () => {
+		expect(viewRows(hunks, 'unified').map((r) => r.k)).toEqual(['hunk', 'line', 'line', 'line']);
+		expect(viewRows(hunks, 'split').map((r) => r.k)).toEqual(['hunk', 'split', 'split']);
+	});
+	it('anchors comments on the right sides', () => {
+		const u = viewRows(hunks, 'unified');
+		expect(u.map(rowAnchors)).toEqual([[], ['LEFT:1', 'RIGHT:1'], ['LEFT:2'], ['RIGHT:2']]);
+		const s = viewRows(hunks, 'split');
+		expect(s.map(rowAnchors)).toEqual([[], ['RIGHT:1', 'LEFT:1'], ['RIGHT:2', 'LEFT:2']]);
+	});
+	it('chunks', () => {
+		expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+		expect(chunk([], 3)).toEqual([]);
 	});
 });

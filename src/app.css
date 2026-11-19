@@ -102,3 +102,11 @@ body {
 .note-editor :where(p, ul, ol, pre, blockquote) {
   margin-bottom: 0.5em;
 }
+
+/* Diff blocks: off-screen ones skip layout and paint, and one block's changes
+   (typing in a comment box) don't re-lay out the rest. */
+.diff-block {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px; /* 40 rows of 20px until laid out */
+  contain: layout style;
+}

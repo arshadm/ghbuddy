@@ -1,41 +1,61 @@
-<!-- One file's diff, side by side or unified, with its review threads. New comments
-     are saved straight into the viewer's pending review on GitHub. -->
+<!-- One file's diff, side by side (new left, old right) or unified, with its review
+     threads. Built for large files: rows are grouped in blocks that mount only as
+     they come near the viewport (and the browser skips laying out off-screen
+     ones), there is one shared "+" comment button, and the new-comment box keeps
+     its text to itself. New comments go straight into the viewer's pending review. -->
 <script lang="ts">
 	import type { DiffSide, ReviewThread } from '#lib/api.js';
-	import { splitRows, type DiffLine, type Hunk } from '#lib/diff.js';
+	import { chunk, rowAnchors, viewRows, type DiffLine, type Hunk, type ViewRow } from '#lib/diff.js';
 	import type { ReviewSession } from '#lib/review.svelte.js';
 	import { saveSetting, settings } from '#lib/settings.svelte.js';
+	import { onMount } from 'svelte';
+	import DraftComment from './DraftComment.svelte';
 	import Thread from './Thread.svelte';
 
 	let { path, hunks, mode, review }: { path: string; hunks: Hunk[]; mode: 'split' | 'unified'; review: ReviewSession } = $props();
 
-	/** Very large files render in steps, so the window stays responsive. */
-	const STEP = 3000;
-	let limit = $state(STEP);
-	$effect(() => {
-		void path;
-		limit = STEP;
-		draft = null;
-	});
-
-	const total = $derived(hunks.reduce((n, h) => n + h.lines.length, 0));
-
-	/** Hunks with only their first `limit` lines, counted across the file. */
-	const visible = $derived.by(() => {
-		let left = limit;
-		const out: Hunk[] = [];
-		for (const h of hunks) {
-			if (left <= 0) break;
-			out.push(h.lines.length <= left ? h : { ...h, lines: h.lines.slice(0, left) });
-			left -= h.lines.length;
-		}
-		return out;
-	});
-
 	type Side = DiffSide;
-	let draft = $state<{ line: number; side: Side; body: string } | null>(null);
 
-	/** This file's threads: on a diff line, or outdated (their line is gone). */
+	/** Rows per block: small enough that mounting or re-laying out one is cheap (40 and 80 measured alike). */
+	const BLOCK = 40;
+	/** One line's height (text-xs, leading-5), for blocks not mounted yet. */
+	const ROW_PX = 20;
+
+	const blocks = $derived(chunk(viewRows(hunks, mode), BLOCK));
+
+	// Blocks mount when within ~2 screens of the viewport, and stay mounted (the
+	// first two right away). The component is recreated per file, so indexes hold.
+	let mounted = $state<Record<number, boolean>>({});
+	let root = $state<HTMLElement | null>(null);
+	let observer: IntersectionObserver | null = null;
+
+	/** The nearest scrolling ancestor: the observer's root, so its margin works there. */
+	function scrollParent(el: HTMLElement): HTMLElement | null {
+		for (let p = el.parentElement; p; p = p.parentElement) {
+			const oy = getComputedStyle(p).overflowY;
+			if (oy === 'auto' || oy === 'scroll') return p;
+		}
+		return null;
+	}
+
+	/** Watch a placeholder; the observer is made on first use (placeholders can mount before onMount). */
+	function watch(el: HTMLElement) {
+		observer ??= new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (!e.isIntersecting) continue;
+					mounted[Number((e.target as HTMLElement).dataset.block)] = true;
+					observer?.unobserve(e.target);
+				}
+			},
+			{ root: scrollParent(el), rootMargin: '2000px 0px' },
+		);
+		observer.observe(el);
+		return { destroy: () => observer?.unobserve(el) };
+	}
+	onMount(() => () => observer?.disconnect());
+
+	// Threads by anchor ("SIDE:line"), and outdated ones (their line is gone).
 	const fileThreads = $derived(review.threads.filter((t) => t.path === path));
 	const placed = $derived.by(() => {
 		const m = new Map<string, ReviewThread[]>();
@@ -48,37 +68,36 @@
 	});
 	const outdated = $derived(fileThreads.filter((t) => t.line === null || t.isOutdated));
 
-	function anchor(l: DiffLine, side?: Side): { line: number; side: Side } {
-		if (side === 'LEFT' || (!side && l.kind === 'del')) return { line: l.old!, side: 'LEFT' };
-		return { line: l.new!, side: 'RIGHT' };
+	/** The line a new comment is being written on ("SIDE:line"). */
+	let draft = $state<string | null>(null);
+
+	function notesFor(r: ViewRow) {
+		const keys = rowAnchors(r);
+		return { threads: keys.flatMap((k) => placed.get(k) ?? []), draft: draft !== null && keys.includes(draft) ? draft : null };
 	}
 
-	function start(l: DiffLine, side?: Side) {
-		draft = { ...anchor(l, side), body: '' };
+	async function saveDraft(body: string) {
+		if (!draft) return;
+		const [side, line] = draft.split(':');
+		if (await review.comment(path, Number(line), side as Side, body)) draft = null;
 	}
 
-	async function save() {
-		if (!draft || !draft.body.trim()) return;
-		// The draft stays open if saving fails (the error shows below it).
-		if (await review.comment(path, draft.line, draft.side, draft.body.trim())) draft = null;
+	const draftLabel = (key: string) => {
+		const [side, line] = key.split(':');
+		return `${side === 'LEFT' ? 'old' : 'new'} line ${line}`;
+	};
+
+	// One "+" button for the whole file, moved to the hovered code cell.
+	let hover = $state<{ key: string; top: number; left: number } | null>(null);
+	function onpointerover(e: PointerEvent) {
+		const cell = (e.target as HTMLElement).closest<HTMLElement>('td[data-anchor]');
+		if (!cell || !root) return;
+		const a = root.getBoundingClientRect();
+		const c = cell.getBoundingClientRect();
+		hover = { key: cell.dataset.anchor!, top: c.top - a.top + 2, left: c.left - a.left - 10 };
 	}
 
-	/** Threads (and the open draft) on these lines. A context line in the unified
-	 *  view carries both its old (LEFT) and new (RIGHT) number. */
-	function at(lines: { l?: DiffLine; side?: Side }[]) {
-		const keys: { line: number; side: Side }[] = [];
-		for (const x of lines) {
-			if (!x.l) continue;
-			if (!x.side && x.l.kind === 'ctx') keys.push({ line: x.l.old!, side: 'LEFT' }, { line: x.l.new!, side: 'RIGHT' });
-			else keys.push(anchor(x.l, x.side));
-		}
-		return {
-			threads: keys.flatMap((k) => placed.get(`${k.side}:${k.line}`) ?? []),
-			draft: !!draft && keys.some((k) => k.line === draft!.line && k.side === draft!.side),
-		};
-	}
-
-	// Split view: the divider between the old and new sides drags to resize them.
+	// Split view: the divider between the sides drags to resize them.
 	/** Line-number column width (px): fits five digits. */
 	const NUM = 52;
 	const MIN = 0.15;
@@ -116,60 +135,61 @@
 
 	const bg = { add: 'bg-add-bg', del: 'bg-del-bg', ctx: '' };
 	const sign = { add: '+', del: '-', ctx: ' ' };
+	const cols = $derived(mode === 'split' ? 4 : 3);
 </script>
 
-{#snippet plus(l: DiffLine, side?: Side)}
-	<button
-		class="invisible absolute top-0.5 -left-2.5 flex size-4.5 items-center justify-center rounded bg-accent text-white group-hover/cell:visible"
-		title="Comment on this line"
-		aria-label="Comment on line {side === 'LEFT' || (!side && l.kind === 'del') ? l.old : l.new}"
-		onclick={() => start(l, side)}
-	>
-		<span class="icon-[lucide--plus] size-3"></span>
-	</button>
+{#snippet colgroup()}
+	{#if mode === 'split'}
+		<colgroup>
+			<col style="width: {NUM}px" />
+			<col style={width > 0 ? `width: ${leftCode}px` : ''} />
+			<col style="width: {NUM}px" />
+			<col />
+		</colgroup>
+	{:else}
+		<colgroup><col style="width: {NUM}px" /><col style="width: {NUM}px" /><col /></colgroup>
+	{/if}
 {/snippet}
 
 {#snippet half(l: DiffLine | undefined, side: Side, first: boolean)}
 	{#if l}
 		<td class="select-none px-2 text-right align-top text-muted {bg[l.kind]}">{side === 'LEFT' ? l.old : l.new}</td>
-		<td class="group/cell relative pr-3 align-top break-all whitespace-pre-wrap {first ? 'border-r border-line' : ''} {bg[l.kind]}">
-			{@render plus(l, side)}<span class="select-none text-muted">{sign[l.kind]}</span>{l.text}
-		</td>
+		<td
+			data-anchor={side === 'LEFT' ? `LEFT:${l.old}` : `RIGHT:${l.new}`}
+			class="pr-3 align-top break-all whitespace-pre-wrap {first ? 'border-r border-line' : ''} {bg[l.kind]}"
+		><span class="select-none text-muted">{sign[l.kind]}</span>{l.text}</td>
 	{:else}
 		<td class="bg-panel"></td><td class="bg-panel {first ? 'border-r border-line' : ''}"></td>
 	{/if}
 {/snippet}
 
-{#snippet notes(cols: number, found: ReturnType<typeof at>)}
-	{#each found.threads as t (t.id)}
+{#snippet row(r: ViewRow)}
+	{#if r.k === 'hunk'}
+		<tr class="bg-hunk-bg text-muted"><td colspan={cols} class="truncate px-3 py-1">{r.header}</td></tr>
+	{:else if r.k === 'split'}
+		<!-- New on the left, old on the right (LEFT/RIGHT are GitHub's old/new sides). -->
 		<tr>
-			<td colspan={cols} class="border-y border-line bg-panel px-4 py-2">
-				<Thread thread={t} {review} />
-			</td>
+			{@render half(r.row.right, 'RIGHT', true)}
+			{@render half(r.row.left, 'LEFT', false)}
 		</tr>
+	{:else}
+		{@const l = r.line}
+		<tr class={bg[l.kind]}>
+			<td class="select-none px-2 text-right align-top text-muted">{l.old ?? ''}</td>
+			<td class="select-none px-2 text-right align-top text-muted">{l.new ?? ''}</td>
+			<td data-anchor={l.kind === 'del' ? `LEFT:${l.old}` : `RIGHT:${l.new}`} class="pr-3 align-top break-all whitespace-pre-wrap"
+				><span class="select-none text-muted">{sign[l.kind]}</span>{l.text}</td
+			>
+		</tr>
+	{/if}
+	{@const notes = notesFor(r)}
+	{#each notes.threads as t (t.id)}
+		<tr><td colspan={cols} class="border-y border-line bg-panel px-4 py-2"><Thread thread={t} {review} /></td></tr>
 	{/each}
-	{#if found.draft && draft}
+	{#if notes.draft}
 		<tr>
-			<td colspan={cols} class="border-y border-line bg-bg px-4 py-3 font-sans">
-				<!-- svelte-ignore a11y_autofocus -->
-				<textarea
-					class="h-24 w-full rounded-md border border-line bg-bg p-2"
-					placeholder="Comment on {draft.side === 'LEFT' ? 'old' : 'new'} line {draft.line} (saved to your draft review on GitHub; ⌘/Ctrl+Enter)"
-					bind:value={draft.body}
-					autofocus
-					onkeydown={(e) => {
-						if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void save();
-						if (e.key === 'Escape') draft = null;
-					}}
-				></textarea>
-				{#if review.error}<p class="mt-1 text-sm text-bad">{review.error}</p>{/if}
-				<div class="mt-2 flex items-center justify-end gap-2">
-					<span class="mr-auto text-xs text-muted">Only you can see it until you submit your review.</span>
-					<button class="rounded-md border border-line px-3 py-1" onclick={() => (draft = null)}>Cancel</button>
-					<button class="rounded-md bg-accent px-3 py-1 text-white disabled:opacity-50" disabled={review.busy || !draft.body.trim()} onclick={save}>
-						{review.busy ? 'Saving…' : 'Add review comment'}
-					</button>
-				</div>
+			<td colspan={cols} class="border-y border-line bg-bg px-4 py-3">
+				<DraftComment label={draftLabel(notes.draft)} busy={review.busy} error={review.error} onsave={saveDraft} oncancel={() => (draft = null)} />
 			</td>
 		</tr>
 	{/if}
@@ -184,84 +204,70 @@
 	</details>
 {/if}
 
-<div class="relative {live !== null ? 'cursor-col-resize select-none' : ''}" bind:clientWidth={width}>
-{#if mode === 'split' && width > 0}
-	<!-- A focusable separator is a splitter (ARIA): interactive. -->
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-	<div
-		role="separator"
-		aria-orientation="vertical"
-		aria-label="Resize new and old sides"
-		aria-valuemin={MIN * 100}
-		aria-valuemax={MAX * 100}
-		aria-valuenow={Math.round(ratio * 100)}
-		tabindex="0"
-		title="Drag to resize · double-click for 50/50"
-		class="group/split absolute inset-y-0 z-20 flex w-3 -translate-x-1/2 cursor-col-resize justify-center focus-visible:outline-none"
-		style="left: {NUM + leftCode}px"
-		onpointerdown={resizeStart}
-		onpointermove={resizeMove}
-		onpointerup={resizeEnd}
-		onpointercancel={resizeEnd}
-		ondblclick={() => saveSetting('splitRatio', 0.5)}
-		onkeydown={resizeKey}
-	>
-		<div class="h-full w-0.5 {live !== null ? 'bg-accent' : 'bg-transparent group-hover/split:bg-accent/60 group-focus-visible/split:bg-accent'}"></div>
-	</div>
-{/if}
-<table class="w-full table-fixed border-collapse font-mono text-xs leading-5">
+<div
+	bind:this={root}
+	bind:clientWidth={width}
+	role="presentation"
+	class="relative font-mono text-xs leading-5 {live !== null ? 'cursor-col-resize select-none' : ''}"
+	{onpointerover}
+	onpointerleave={() => (hover = null)}
+>
 	{#if mode === 'split'}
-		<colgroup>
-			<col style="width: {NUM}px" />
-			<col style={width > 0 ? `width: ${leftCode}px` : ''} />
-			<col style="width: {NUM}px" />
-			<col />
-		</colgroup>
-	{:else}
-		<colgroup><col style="width: {NUM}px" /><col style="width: {NUM}px" /><col /></colgroup>
+		<div class="flex border-b border-line bg-panel font-sans text-[11px] font-medium text-muted">
+			<div class="border-r border-line px-3 py-1" style="width: {NUM + leftCode}px">New</div>
+			<div class="px-3 py-1">Old</div>
+		</div>
 	{/if}
-	{#if mode === 'split'}
-		<thead>
-			<tr class="border-b border-line bg-panel font-sans text-[11px] font-medium text-muted">
-				<th colspan="2" class="border-r border-line px-3 py-1 text-left">New</th>
-				<th colspan="2" class="px-3 py-1 text-left">Old</th>
-			</tr>
-		</thead>
+
+	{#each blocks as rows, bi (bi)}
+		{#if bi < 2 || mounted[bi]}
+			<div class="diff-block">
+				<table class="w-full table-fixed border-collapse">
+					{@render colgroup()}
+					<tbody>
+						{#each rows as r, ri (ri)}{@render row(r)}{/each}
+					</tbody>
+				</table>
+			</div>
+		{:else}
+			<div use:watch data-block={bi} style="height: {rows.length * ROW_PX}px"></div>
+		{/if}
+	{/each}
+
+	{#if hover && !draft}
+		<button
+			class="absolute z-10 flex size-4.5 items-center justify-center rounded bg-accent text-white"
+			style="top: {hover.top}px; left: {Math.max(0, hover.left)}px"
+			title="Comment on this line"
+			aria-label="Comment on {draftLabel(hover.key)}"
+			onclick={() => (draft = hover!.key)}
+		>
+			<span class="icon-[lucide--plus] size-3"></span>
+		</button>
 	{/if}
-	<tbody>
-		{#each visible as hunk, hi (hi)}
-			<tr class="bg-hunk-bg text-muted">
-				<td colspan={mode === 'split' ? 4 : 3} class="truncate px-3 py-1">{hunk.header}</td>
-			</tr>
-			{#if mode === 'split'}
-				{#each splitRows(hunk.lines) as row, ri (ri)}
-					<!-- New file on the left, old on the right. (LEFT/RIGHT are GitHub's
-					     diff sides, old/new: not where they are drawn.) -->
-					<tr>
-						{@render half(row.right, 'RIGHT', true)}
-						{@render half(row.left, 'LEFT', false)}
-					</tr>
-					{@render notes(4, at([{ l: row.right, side: 'RIGHT' }, { l: row.left, side: 'LEFT' }]))}
-				{/each}
-			{:else}
-				{#each hunk.lines as line, li (li)}
-					<tr class={bg[line.kind]}>
-						<td class="select-none px-2 text-right align-top text-muted">{line.old ?? ''}</td>
-						<td class="select-none px-2 text-right align-top text-muted">{line.new ?? ''}</td>
-						<td class="group/cell relative pr-3 align-top break-all whitespace-pre-wrap">
-							{@render plus(line)}<span class="select-none text-muted">{sign[line.kind]}</span>{line.text}
-						</td>
-					</tr>
-					{@render notes(3, at([{ l: line }]))}
-				{/each}
-			{/if}
-		{/each}
-	</tbody>
-</table>
+
+	{#if mode === 'split' && width > 0}
+		<!-- A focusable separator is a splitter (ARIA): interactive. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+		<div
+			role="separator"
+			aria-orientation="vertical"
+			aria-label="Resize new and old sides"
+			aria-valuemin={MIN * 100}
+			aria-valuemax={MAX * 100}
+			aria-valuenow={Math.round(ratio * 100)}
+			tabindex="0"
+			title="Drag to resize · double-click for 50/50"
+			class="group/split absolute inset-y-0 z-20 flex w-3 -translate-x-1/2 cursor-col-resize justify-center focus-visible:outline-none"
+			style="left: {NUM + leftCode}px"
+			onpointerdown={resizeStart}
+			onpointermove={resizeMove}
+			onpointerup={resizeEnd}
+			onpointercancel={resizeEnd}
+			ondblclick={() => saveSetting('splitRatio', 0.5)}
+			onkeydown={resizeKey}
+		>
+			<div class="h-full w-0.5 {live !== null ? 'bg-accent' : 'bg-transparent group-hover/split:bg-accent/60 group-focus-visible/split:bg-accent'}"></div>
+		</div>
+	{/if}
 </div>
-{#if total > limit}
-	<div class="border-t border-line p-3 text-center">
-		<button class="rounded-md border border-line px-3 py-1" onclick={() => (limit += STEP * 3)}>Show more ({(total - limit).toLocaleString()} lines left)</button>
-		<button class="ml-2 rounded-md border border-line px-3 py-1" onclick={() => (limit = total)}>Show all</button>
-	</div>
-{/if}

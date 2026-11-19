@@ -24,9 +24,10 @@
 	const number = $derived(Number(page.url.searchParams.get('number')));
 
 	let pr = $state<PrDetail | null>(null);
-	let files = $state<PrFile[]>([]);
+	// Large and never mutated in place: raw state (no deep proxies over every patch).
+	let files = $state.raw<PrFile[]>([]);
 	/** Patches GitHub left out (large files), diffed on demand by the backend. */
-	let computed = $state<Record<string, { patch?: string; error?: string }>>({});
+	let computed = $state.raw<Record<string, { patch?: string; error?: string }>>({});
 	let selected = $state<string | null>(null);
 	/** GitHub's per-file "viewed" state for the viewer: reviewed files. */
 	let viewed = $state<Record<string, ViewedState>>({});
@@ -105,10 +106,10 @@
 	function ensurePatch(f: PrFile) {
 		if (!pr || f.patch !== undefined || computed[f.filename]) return;
 		const path = f.filename;
-		computed[path] = {};
+		computed = { ...computed, [path]: {} };
 		gh.fileDiff(repo, path, f.previous_filename ?? null, pr.baseRefOid, pr.headRefOid)
-			.then((patch) => (computed[path] = { patch }))
-			.catch((e) => (computed[path] = { error: errorText(e) }));
+			.then((patch) => (computed = { ...computed, [path]: { patch } }))
+			.catch((e) => (computed = { ...computed, [path]: { error: errorText(e) } }));
 	}
 	$effect(() => {
 		if (current) ensurePatch(current);
@@ -144,10 +145,22 @@
 		if (!settings.sidePanel) void saveSetting('sidePanel', true);
 	}
 
-	const hunks = $derived<Hunk[]>(current && patchOf(current) ? parseHunks(patchOf(current)!) : []);
+	/** Parsed patches by file, so going back to a file doesn't parse it again. */
+	const parsed = new Map<string, { patch: string; hunks: Hunk[] }>();
+	function hunksOf(f: PrFile): Hunk[] {
+		const patch = patchOf(f);
+		if (!patch) return [];
+		const hit = parsed.get(f.filename);
+		if (hit?.patch === patch) return hit.hunks;
+		const hunks = parseHunks(patch);
+		parsed.set(f.filename, { patch, hunks });
+		return hunks;
+	}
+	const hunks = $derived<Hunk[]>(current ? hunksOf(current) : []);
 
-	/** The whole PR as one diff, for Claude (files GitHub didn't diff are noted, unless opened). */
-	const diff = $derived(joinPatches(files.map((f) => ({ path: f.filename, oldPath: f.previous_filename, patch: patchOf(f) }))));
+	/** The whole PR as one diff, for Claude: built when asked (it can be megabytes).
+	 *  Files GitHub didn't diff are noted, unless they were opened. */
+	const diff = () => joinPatches(files.map((f) => ({ path: f.filename, oldPath: f.previous_filename, patch: patchOf(f) })));
 
 	const navFiles = $derived(
 		files.map((f) => ({
@@ -442,7 +455,9 @@
 						{:else if hunks.length === 0}
 							<p class="p-4 text-muted">{current.status === 'renamed' ? 'Renamed without changes.' : 'No content changes.'}</p>
 						{:else}
-							<DiffView path={current.filename} {hunks} mode={settings.diffMode} {review} />
+							{#key current.filename}
+								<DiffView path={current.filename} {hunks} mode={settings.diffMode} {review} />
+							{/key}
 						{/if}
 						</div>
 					</div>
