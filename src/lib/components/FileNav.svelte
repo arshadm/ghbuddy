@@ -71,7 +71,7 @@
 			{@const f = n.file}
 			{@const b = look(f.status)}
 			<button
-				class="group/file flex w-full items-center gap-1.5 rounded py-0.5 pr-2 text-left {selected === f.path ? 'bg-accent/15 text-fg' : 'hover:bg-bg'}"
+				class="group/file flex w-full min-w-0 items-center gap-1.5 rounded py-0.5 pr-3 text-left {selected === f.path ? 'bg-accent/15 text-fg' : 'hover:bg-bg'}"
 				style="padding-left: {depth * 12 + 22}px"
 				title={f.oldPath && f.oldPath !== f.path ? `${f.oldPath} → ${f.path}` : f.path}
 				onclick={() => onselect(f.path)}
@@ -91,21 +91,22 @@
 						<span class="icon-[lucide--message-square] size-3"></span>{f.comments}
 					</span>
 				{/if}
-				<span class="shrink-0 font-mono text-[11px]"><span class="text-ok">+{f.additions}</span> <span class="text-bad">−{f.deletions}</span></span>
+				<!-- Counts give way before the checkbox does: it must stay on screen. -->
+				<span class="min-w-0 overflow-hidden font-mono text-[11px] whitespace-nowrap"><span class="text-ok">+{f.additions}</span> <span class="text-bad">−{f.deletions}</span></span>
 				<span
 					role="checkbox"
 					aria-checked={f.reviewed}
 					aria-label="Reviewed"
 					tabindex="-1"
 					title={f.reviewed ? 'Reviewed (click to unmark)' : 'Mark as reviewed (v)'}
-					class="flex size-4 shrink-0 items-center justify-center rounded {f.reviewed ? 'text-ok' : 'text-muted opacity-0 group-hover/file:opacity-100 hover:text-ok'}"
+					class="-my-0.5 ml-0.5 flex size-5 shrink-0 items-center justify-center rounded {f.reviewed ? 'text-ok' : 'text-muted opacity-0 group-hover/file:opacity-100 hover:text-ok'}"
 					onclick={(e) => {
 						e.stopPropagation();
 						onreviewed(f.path, !f.reviewed);
 					}}
 					onkeydown={() => {}}
 				>
-					<span class="{f.reviewed ? 'icon-[lucide--circle-check]' : 'icon-[lucide--circle]'} size-3.5"></span>
+					<span class="{f.reviewed ? 'icon-[lucide--circle-check]' : 'icon-[lucide--circle]'} size-4"></span>
 				</span>
 			</button>
 		{/if}
