@@ -286,6 +286,18 @@ updates the row/card in the views as edits succeed.
 
 ### 4.4 Creating issues
 
+**New issue dialog**: each open current/upcoming sprint and the backlog ends
+with a **+ New issue…** row. Clicking it opens a dialog with title,
+description (Markdown), repository (when the project has more than one),
+type (default `Feature`), sprint (the clicked section; any current or
+upcoming sprint or the backlog), priority (labels with the priority prefix,
+one at most), other labels and assignees ("Assign me"). **⌘Enter** or
+**Create issue** creates it (one `createIssue` with body, labels and
+assignees), **⇧⌘Enter** also opens it in the detail panel, **Esc** cancels;
+**Create more** keeps the dialog open, cleared, for the next. The dialog
+closes at once; the issue then goes through the same steps as quick create
+(spinner row, add to project, sprint, Status, place at the top).
+
 **Quick create** (inline):
 
 1. **+ New issue** in a sprint or backlog header adds an input row at the top

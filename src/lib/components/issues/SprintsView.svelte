@@ -11,9 +11,11 @@
 	import { sprintRange, sprintWhen } from '#lib/project/sprints.js';
 	import { buildSections, rowCollapseKey, type Row, type Section, type SectionKey } from '#lib/project/tree.js';
 	import type { ProjectData, ProjectPrefs } from '#lib/project/types.js';
+	import { session as auth } from '#lib/session.svelte.js';
 	import { setProjectPrefs } from '#lib/settings.svelte.js';
 	import { tick } from 'svelte';
 	import IssueMeta from './IssueMeta.svelte';
+	import NewIssueDialog from './NewIssueDialog.svelte';
 	import QuickCreate from './QuickCreate.svelte';
 	import RolloverPrompt from './RolloverPrompt.svelte';
 	import TypeMark from './TypeMark.svelte';
@@ -97,6 +99,22 @@
 	const upcoming = $derived(sections.filter((s) => s.group === 'upcoming'));
 	const past = $derived(sections.filter((s) => s.group === 'past'));
 	let showOlder = $state(false);
+
+	// ---- The "+ New issue" row at the end of each section: the create dialog.
+	let dialogFor = $state<SectionKey | null>(null);
+	/** Where the dialog can plan an issue: the current and upcoming sprints, the backlog. */
+	const dialogSections = $derived(
+		sections
+			.filter((s) => s.group !== 'past' || s.key === dialogFor)
+			.map((s) => ({ key: s.key, label: s.group === 'backlog' ? 'Backlog' : `${s.iteration?.title ?? 'Sprint'}${s.group === 'current' ? ' (current)' : s.group === 'past' ? ' (past)' : ''}` })),
+	);
+	async function createFromDialog(n: { repoId: string; title: string; typeId: string | null; section: SectionKey; extra: NewIssue['extra'] }, open: boolean) {
+		const s = sections.find((x) => x.key === n.section);
+		if (s && !isOpen(s)) setOpen(s, true);
+		const id = await oncreate({ ...n, parentId: null });
+		if (open && id) onselect(id);
+	}
+
 
 	/** Open by default: the current sprint, the first two upcoming, the backlog. */
 	function isOpen(s: Section): boolean {
@@ -438,6 +456,19 @@
 	</div>
 {/snippet}
 
+{#snippet newRow(s: Section)}
+	{#if s.group !== 'past'}
+		<button
+			class="flex w-full items-center gap-2 py-1 pr-4 pl-9 text-left text-sm text-muted hover:bg-panel hover:text-accent"
+			onclick={() => (dialogFor = s.key)}
+			title="Create an issue in {s.iteration?.title ?? 'the backlog'}"
+			data-new-issue
+		>
+			<span class="icon-[lucide--plus] size-4 shrink-0"></span>New issue…
+		</button>
+	{/if}
+{/snippet}
+
 {#snippet section(s: Section)}
 	<section class="border-b border-line" aria-label={s.iteration?.title ?? 'Backlog'}>
 		{@render header(s)}
@@ -461,9 +492,11 @@
 							{#if repo}<QuickCreate repo={repo.repo} sub={true} showRepo={multiRepo} indent={52 + (parentRow?.depth ?? 0) * 16} oncreate={create} oncancel={() => (draft = null)} />{/if}
 						{/if}
 					{/each}
+					{@render newRow(s)}
 				</div>
 			{:else}
-				<p class="px-11 pb-3 text-sm text-muted">{match && s.planned ? 'No issues here match the filter.' : s.group === 'backlog' ? 'The backlog is empty.' : 'Nothing planned yet.'}</p>
+				<p class="px-11 pb-1 text-sm text-muted">{match && s.planned ? 'No issues here match the filter.' : s.group === 'backlog' ? 'The backlog is empty.' : 'Nothing planned yet.'}</p>
+				<div class="pb-2">{@render newRow(s)}</div>
 			{/if}
 		{/if}
 	</section>
@@ -525,4 +558,17 @@
 
 {#if menu}
 	<ContextMenu x={menu.x} y={menu.y} items={menu.items} onclose={() => (menu = null)} />
+{/if}
+
+{#if dialogFor && repoDefault}
+	<NewIssueDialog
+		repos={projectRepos(data)}
+		repo={repoDefault.repo}
+		sections={dialogSections}
+		section={dialogFor}
+		priorityPrefix={r.priorityPrefix}
+		me={auth.viewer?.login ?? null}
+		oncreate={createFromDialog}
+		onclose={() => (dialogFor = null)}
+	/>
 {/if}

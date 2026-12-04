@@ -924,8 +924,17 @@ async fn add_item(gh: &GitHub, project_id: &str, issue_id: &str) -> Result<Strin
     }
 }
 
+/// What else a new issue starts with (the create dialog); all optional.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct NewIssueExtra {
+    pub body: Option<String>,
+    pub label_ids: Vec<String>,
+    pub assignee_ids: Vec<String>,
+}
+
 /// Create an issue (optionally as a sub-issue) and put it in the project; returns its item.
-async fn issue_create_with(gh: &GitHub, project_id: String, repo_id: String, title: String, type_id: Option<String>, parent_id: Option<String>) -> Result<Item> {
+async fn issue_create_with(gh: &GitHub, project_id: String, repo_id: String, title: String, type_id: Option<String>, parent_id: Option<String>, extra: NewIssueExtra) -> Result<Item> {
     let title = title.trim();
     if title.is_empty() {
         return Err(Error("The title can't be empty.".into()));
@@ -937,6 +946,15 @@ async fn issue_create_with(gh: &GitHub, project_id: String, repo_id: String, tit
     if let Some(p) = &parent_id {
         input["parentIssueId"] = json!(node_id(p)?);
     }
+    if let Some(b) = extra.body.as_deref().map(str::trim).filter(|b| !b.is_empty()) {
+        input["body"] = json!(b);
+    }
+    if !extra.label_ids.is_empty() {
+        input["labelIds"] = json!(extra.label_ids.iter().map(|i| node_id(i)).collect::<Result<Vec<_>>>()?);
+    }
+    if !extra.assignee_ids.is_empty() {
+        input["assigneeIds"] = json!(extra.assignee_ids.iter().map(|i| node_id(i)).collect::<Result<Vec<_>>>()?);
+    }
     let created = gh.mutate("mutation($i: CreateIssueInput!) { createIssue(input: $i) { issue { id } } }", json!({ "i": input })).await?;
     let issue_id = created["createIssue"]["issue"]["id"].as_str().ok_or_else(|| Error("GitHub didn't return the new issue.".into()))?.to_string();
     let item_id = add_item(gh, node_id(&project_id)?, &issue_id).await?;
@@ -944,8 +962,8 @@ async fn issue_create_with(gh: &GitHub, project_id: String, repo_id: String, tit
 }
 
 #[tauri::command]
-pub async fn issue_create(gh: State<'_, GitHub>, project_id: String, repo_id: String, title: String, type_id: Option<String>, parent_id: Option<String>) -> Result<Item> {
-    issue_create_with(&gh, project_id, repo_id, title, type_id, parent_id).await
+pub async fn issue_create(gh: State<'_, GitHub>, project_id: String, repo_id: String, title: String, type_id: Option<String>, parent_id: Option<String>, extra: Option<NewIssueExtra>) -> Result<Item> {
+    issue_create_with(&gh, project_id, repo_id, title, type_id, parent_id, extra.unwrap_or_default()).await
 }
 
 // ---------------------------------------------------------------- commands
@@ -1354,10 +1372,17 @@ mod tests {
         let meta = repo_meta_with(&gh, "arshadm".into(), "ghbuddy-sandbox".into()).await.unwrap();
         let task = meta["issueTypes"]["nodes"].as_array().unwrap().iter().find(|t| t["name"] == "Task").unwrap()["id"].as_str().unwrap().to_string();
 
-        let top = issue_create_with(&gh, p.id.clone(), repo_id.clone(), "GHBuddy live create (top)".into(), Some(task.clone()), None).await.unwrap();
+        let label = meta["labels"]["nodes"][0]["id"].as_str().unwrap().to_string();
+        let me = meta["assignableUsers"]["nodes"].as_array().unwrap().iter().find(|u| u["login"] == "arshadm").unwrap()["id"].as_str().unwrap().to_string();
+        let extra = NewIssueExtra { body: Some("Made by the live create test.".into()), label_ids: vec![label.clone()], assignee_ids: vec![me] };
+        let top = issue_create_with(&gh, p.id.clone(), repo_id.clone(), "GHBuddy live create (top)".into(), Some(task.clone()), None, extra).await.unwrap();
         assert_eq!(top.issue.issue_type.as_ref().map(|t| t.name.as_str()), Some("Task"));
+        assert!(top.issue.labels.iter().any(|l| l.id == label), "label set at creation");
+        assert!(top.issue.assignees.iter().any(|a| a.login == "arshadm"), "assignee set at creation");
+        let d = issue_detail_with(&gh, top.issue.id.clone(), None).await.unwrap();
+        assert_eq!(d["body"], "Made by the live create test.");
         assert!(top.issue.parent.is_none());
-        let sub = issue_create_with(&gh, p.id.clone(), repo_id, "GHBuddy live create (sub)".into(), Some(task), Some(parent.issue.id.clone())).await.unwrap();
+        let sub = issue_create_with(&gh, p.id.clone(), repo_id, "GHBuddy live create (sub)".into(), Some(task), Some(parent.issue.id.clone()), NewIssueExtra::default()).await.unwrap();
         assert_eq!(sub.issue.parent.as_ref().map(|x| x.id.as_str()), Some(parent.issue.id.as_str()));
 
         // GitHub's item listing can lag a few seconds behind a new item: wait for it,

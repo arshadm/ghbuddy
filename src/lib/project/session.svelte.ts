@@ -1,7 +1,7 @@
 // The open project and changes to it (spec §8): a plan is applied to the screen at
 // once, sent to GitHub, and only the ops GitHub refused are rolled back. The last
 // successful action can be undone.
-import { errorText, issues, projects } from '#lib/api.js';
+import { errorText, issues, projects, type NewIssueExtra } from '#lib/api.js';
 import { applyOps } from './apply';
 import { inverse, type Plan } from './plan';
 import { planNewItem, withNewItem } from './create';
@@ -11,7 +11,7 @@ import { undoOps, type Issue, type Item, type ProjectData, type Step } from './t
 
 /** A quick-created issue on its way to GitHub (spec §8.1.4): shown with a spinner. */
 export type Pending = { key: number; title: string; section: SectionKey; parentId: string | null };
-export type NewIssue = { repoId: string; title: string; typeId: string | null; parentId: string | null; section: SectionKey };
+export type NewIssue = { repoId: string; title: string; typeId: string | null; parentId: string | null; section: SectionKey; extra?: NewIssueExtra };
 
 export type Toast = { id: number; message: string; error: boolean; undo: Plan | null };
 
@@ -75,7 +75,7 @@ export class ProjectSession {
 		this.saving++;
 		let item: Item;
 		try {
-			item = await issues.create(projectId, n.repoId, p.title, n.typeId, n.parentId);
+			item = await issues.create(projectId, n.repoId, p.title, n.typeId, n.parentId, n.extra);
 		} catch (e) {
 			this.show(`Couldn't create "${p.title}": ${errorText(e)}`, true, null);
 			return null;

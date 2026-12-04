@@ -246,6 +246,8 @@ export type RepoMeta = {
 	assignableUsers: { nodes: { id: string; login: string; name: string | null; avatarUrl: string }[] };
 };
 
+export type NewIssueExtra = { body?: string; labelIds?: string[]; assigneeIds?: string[] };
+
 export const issues = {
 	detail: (id: string, before: string | null = null) => invoke<IssueDetail>('issue_detail', { id, before }),
 	repoMeta: (r: Repo) => invoke<RepoMeta>('repo_meta', { owner: r.owner, name: r.name }),
@@ -254,6 +256,7 @@ export const issues = {
 	labels: (id: string, add: string[], remove: string[]) => invoke<void>('issue_labels', { id, add, remove }),
 	assignees: (id: string, add: string[], remove: string[]) => invoke<void>('issue_assignees', { id, add, remove }),
 	comment: (id: string, body: string) => invoke<IssueComment>('issue_comment', { id, body }),
-	create: (projectId: string, repoId: string, title: string, typeId: string | null, parentId: string | null) =>
-		invoke<import('./project/types').Item>('issue_create', { projectId, repoId, title, typeId, parentId }),
+	/** Create an issue in the project; `extra` is what the create dialog adds. */
+	create: (projectId: string, repoId: string, title: string, typeId: string | null, parentId: string | null, extra?: NewIssueExtra) =>
+		invoke<import('./project/types').Item>('issue_create', { projectId, repoId, title, typeId, parentId, extra: extra ?? null }),
 };
