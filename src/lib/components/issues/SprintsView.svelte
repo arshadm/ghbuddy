@@ -5,13 +5,16 @@
 <script lang="ts">
 	import ContextMenu, { type MenuItem } from '#lib/components/ContextMenu.svelte';
 	import { isInvalid, openDescendants, planDrop, planMakeTopLevel, planSectionMove, type DropTarget, type Plan } from '#lib/project/plan.js';
+	import { defaultRepo, projectRepos } from '#lib/project/create.js';
 	import type { Resolved } from '#lib/project/roles.js';
+	import type { NewIssue, Pending } from '#lib/project/session.svelte.js';
 	import { sprintRange, sprintWhen } from '#lib/project/sprints.js';
 	import { buildSections, rowCollapseKey, type Row, type Section, type SectionKey } from '#lib/project/tree.js';
 	import type { ProjectData, ProjectPrefs } from '#lib/project/types.js';
 	import { setProjectPrefs } from '#lib/settings.svelte.js';
 	import { tick } from 'svelte';
 	import IssueMeta from './IssueMeta.svelte';
+	import QuickCreate from './QuickCreate.svelte';
 	import TypeMark from './TypeMark.svelte';
 
 	let {
@@ -23,6 +26,8 @@
 		selected,
 		onselect,
 		onplan,
+		oncreate,
+		pending = [],
 	}: {
 		data: ProjectData;
 		r: Resolved;
@@ -33,7 +38,45 @@
 		onselect: (issueId: string | null) => void;
 		/** Carry out a planned change (optimistically, with Undo). */
 		onplan: (plan: Plan) => void;
+		/** Create an issue (spec §4.4); resolves to its id, or null. */
+		oncreate: (n: NewIssue) => Promise<string | null>;
+		pending?: Pending[];
 	} = $props();
+
+	// ---- Quick create: "+ New issue" in a header, or "Add sub-issue" (menu, s).
+	let draft = $state<{ section: SectionKey; parentId: string | null } | null>(null);
+	const repoDefault = $derived(defaultRepo(data, prefs.defaultRepo));
+	const multiRepo = $derived(projectRepos(data).length > 1);
+	function startDraft(section: SectionKey, parentId: string | null) {
+		draft = { section, parentId };
+		const s = sections.find((x) => x.key === section);
+		if (s && !isOpen(s)) setOpen(s, true);
+		if (parentId && collapsed.has(rowCollapseKey(parentId, section))) {
+			const row = s?.rows.find((x) => x.id === parentId);
+			if (row) toggleRow(row, section);
+		}
+	}
+	/** The repository a draft creates in: the parent's for a sub-issue, else the default. */
+	function draftRepo(parentId: string | null): { repo: string; repoId: string } | null {
+		const p = parentId ? data.items.find((i) => i.issue.id === parentId)?.issue : null;
+		return p ? { repo: p.repo, repoId: p.repoId } : repoDefault;
+	}
+	async function create(title: string, typeId: string | null, open: boolean) {
+		const d = draft;
+		const repo = d && draftRepo(d.parentId);
+		if (!d || !repo) return;
+		if (open) draft = null;
+		const id = await oncreate({ repoId: repo.repoId, title, typeId, parentId: d.parentId, section: d.section });
+		if (open && id) onselect(id);
+	}
+	/** Under a parent, drafts and pending rows go after its subtree. */
+	function subtreeEnd(s: Section, parentId: string): string | null {
+		const i = s.rows.findIndex((x) => x.id === parentId && !x.ghost);
+		if (i < 0) return null;
+		let j = i + 1;
+		while (j < s.rows.length && s.rows[j].depth > s.rows[i].depth) j++;
+		return s.rows[j - 1].key;
+	}
 
 	const collapsed = $derived(new Set(prefs.collapsed ?? []));
 	const sections = $derived(
@@ -238,6 +281,7 @@
 			{ label: 'Open on GitHub', icon: 'icon-[lucide--external-link]', run: () => list?.querySelector<HTMLAnchorElement>(`a[href="${CSS.escape(item.issue.url)}"]`)?.click() },
 			{ label: 'Copy link', icon: 'icon-[lucide--link]', run: () => void navigator.clipboard.writeText(item.issue.url) },
 		];
+		if (item.issue.state === 'OPEN') items.push({ label: 'Add sub-issue', icon: 'icon-[lucide--list-plus]', run: () => startDraft(sectionOfRow(row), item.issue.id) });
 		const top = planMakeTopLevel(ctx, item.issue.id);
 		if (!isInvalid(top)) items.push({ label: 'Make top level', icon: 'icon-[lucide--arrow-up-left]', run: () => onplan(top) });
 		const withSubs = move(false);
@@ -247,6 +291,10 @@
 			if (only.length) items.push({ heading: `Move only #${n} to` }, ...only);
 		}
 		menu = { x, y, items };
+	}
+
+	function sectionOfRow(row: Row): SectionKey {
+		return sections.find((x) => x.rows.includes(row))?.key ?? 'backlog';
 	}
 
 	async function onkeydown(e: KeyboardEvent) {
@@ -268,6 +316,9 @@
 			const el = list?.querySelector<HTMLElement>(`[data-row="${CSS.escape(`${cur.section}|${cur.row.id}`)}"]`);
 			const b = el?.getBoundingClientRect();
 			if (b) openMenu(b.left + 48, b.bottom, cur.row);
+		} else if (cur && e.key === 's' && !e.metaKey && !e.ctrlKey && cur.row.item && !cur.row.ghost && cur.row.item.issue.state === 'OPEN') {
+			e.preventDefault();
+			startDraft(cur.section, cur.row.id);
 		} else if (cur && e.key === 'Enter') {
 			e.preventDefault();
 			const url = cur.row.item?.issue.url ?? cur.row.ref?.url;
@@ -279,8 +330,9 @@
 {#snippet header(s: Section)}
 	{@const open = isOpen(s)}
 	{@const it = s.iteration}
+	<div class="group/header flex items-center">
 	<button
-		class="flex w-full items-center gap-2 px-4 py-2 text-left {over?.header && over.section === s.key ? (over.invalid ? 'bg-bad/10' : 'bg-accent/10') : 'hover:bg-panel'}"
+		class="flex min-w-0 flex-1 items-center gap-2 py-2 pl-4 text-left {over?.header && over.section === s.key ? (over.invalid ? 'bg-bad/10' : 'bg-accent/10') : 'hover:bg-panel'}"
 		aria-expanded={open}
 		data-section-header={s.key}
 		onclick={() => setOpen(s, !open)}
@@ -302,6 +354,12 @@
 			{/if}
 		</span>
 	</button>
+	<button
+		class="mr-2 flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-xs text-muted opacity-0 group-hover/header:opacity-100 hover:bg-panel hover:text-fg focus:opacity-100"
+		onclick={() => startDraft(s.key, null)}
+		title="New issue in {s.iteration?.title ?? 'the backlog'}"><span class="icon-[lucide--plus] size-3.5"></span>New issue</button
+	>
+	</div>
 {/snippet}
 
 {#snippet row(row: Row, s: Section)}
@@ -366,13 +424,36 @@
 	</div>
 {/snippet}
 
+{#snippet pendingRow(title: string, indent: number)}
+	<div class="flex items-center gap-2 py-1 pr-4 text-sm text-muted" style="padding-left: {indent}px" aria-busy="true">
+		<span class="icon-[lucide--loader-circle] size-4 shrink-0 animate-spin"></span>
+		<span class="truncate">{title}</span>
+	</div>
+{/snippet}
+
 {#snippet section(s: Section)}
 	<section class="border-b border-line" aria-label={s.iteration?.title ?? 'Backlog'}>
 		{@render header(s)}
 		{#if isOpen(s)}
-			{#if s.rows.length}
+			{@const topDraft = draft && draft.section === s.key && !draft.parentId}
+			{@const subDraftAfter = draft && draft.section === s.key && draft.parentId ? subtreeEnd(s, draft.parentId) : null}
+			{@const mine = pending.filter((p) => p.section === s.key)}
+			{#if s.rows.length || topDraft || mine.length}
 				<div role="group" class="pb-2">
-					{#each s.rows as r_ (r_.key)}{@render row(r_, s)}{/each}
+					{#if topDraft}
+						{@const repo = draftRepo(null)}
+						{#if repo}<QuickCreate repo={repo.repo} sub={false} showRepo={multiRepo} indent={36} oncreate={create} oncancel={() => (draft = null)} />{/if}
+					{/if}
+					{#each mine.filter((p) => !p.parentId) as p (p.key)}{@render pendingRow(p.title, 36)}{/each}
+					{#each s.rows as r_ (r_.key)}
+						{@render row(r_, s)}
+						{#each mine.filter((p) => p.parentId && subtreeEnd(s, p.parentId) === r_.key) as p (p.key)}{@render pendingRow(p.title, 52 + r_.depth * 16)}{/each}
+						{#if subDraftAfter === r_.key}
+							{@const parentRow = s.rows.find((x) => x.id === draft!.parentId && !x.ghost)}
+							{@const repo = draftRepo(draft!.parentId)}
+							{#if repo}<QuickCreate repo={repo.repo} sub={true} showRepo={multiRepo} indent={52 + (parentRow?.depth ?? 0) * 16} oncreate={create} oncancel={() => (draft = null)} />{/if}
+						{/if}
+					{/each}
 				</div>
 			{:else}
 				<p class="px-11 pb-3 text-sm text-muted">{s.group === 'backlog' ? 'The backlog is empty.' : 'Nothing planned yet.'}</p>

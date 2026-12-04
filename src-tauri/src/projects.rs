@@ -454,12 +454,10 @@ const PROJECT_QUERY: &str = r#"query($login: String!, $number: Int!) {
   }
 }"#;
 
-pub(crate) const ITEMS_QUERY: &str = r#"query($id: ID!, $after: String) {
-  node(id: $id) { ... on ProjectV2 {
-    items(first: 100, after: $after, orderBy: {field: POSITION, direction: ASC}) {
-      pageInfo { hasNextPage endCursor }
-      nodes {
-        id type
+/// The fields read for each project item (shared by the page and single-item queries).
+macro_rules! item_fields {
+    () => {
+        r#"        id type
         fieldValues(first: 20) { nodes {
           ... on ProjectV2ItemFieldIterationValue { iterationId field { ... on ProjectV2FieldCommon { id } } }
           ... on ProjectV2ItemFieldSingleSelectValue { optionId field { ... on ProjectV2FieldCommon { id } } }
@@ -478,11 +476,26 @@ pub(crate) const ITEMS_QUERY: &str = r#"query($id: ID!, $after: String) {
               nodes { number url state isDraft repository { nameWithOwner } }
             }
           }
-        }
+        }"#
+    };
+}
+
+pub(crate) const ITEMS_QUERY: &str = concat!(
+    r#"query($id: ID!, $after: String) {
+  node(id: $id) { ... on ProjectV2 {
+    items(first: 100, after: $after, orderBy: {field: POSITION, direction: ASC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+"#,
+    item_fields!(),
+    r#"
       }
     }
   } }
-}"#;
+}"#
+);
+
+const ITEM_QUERY: &str = concat!("query($id: ID!) { node(id: $id) { ... on ProjectV2Item {\n", item_fields!(), "\n} } }");
 
 // ---------------------------------------------------------------- fetching
 
@@ -868,6 +881,73 @@ pub async fn issue_comment(gh: State<'_, GitHub>, id: String, body: String) -> R
     issue_comment_with(&gh, id, body).await
 }
 
+// ---------------------------------------------------------------- creating (spec §4.4)
+
+/// A project item read on its own (after creating its issue).
+async fn item(gh: &GitHub, item_id: &str) -> Result<Item> {
+    let data = gh.graphql(ITEM_QUERY, json!({ "id": node_id(item_id)? })).await?;
+    let page: RawItemsPage = serde_json::from_value(json!({ "pageInfo": { "hasNextPage": false, "endCursor": null }, "nodes": [data["node"]] }))?;
+    let mut out = Vec::new();
+    parse_items(page, &mut out, &mut Counts::default());
+    out.pop().ok_or_else(|| Error("The new issue's project item couldn't be read.".into()))
+}
+
+/// The issue's item in this project, if it has one.
+async fn find_item(gh: &GitHub, project_id: &str, issue_id: &str) -> Result<Option<String>> {
+    let data = gh
+        .graphql(
+            "query($id: ID!) { node(id: $id) { ... on Issue { projectItems(first: 50, includeArchived: true) { nodes { id project { id } } } } } }",
+            json!({ "id": issue_id }),
+        )
+        .await?;
+    Ok(data["node"]["projectItems"]["nodes"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|n| n["project"]["id"] == project_id)
+        .and_then(|n| n["id"].as_str().map(String::from)))
+}
+
+/// Add an issue to the project. `addProjectV2ItemById` isn't idempotent: when an
+/// auto-add workflow got there first it answers "Content already exists", so look it up.
+async fn add_item(gh: &GitHub, project_id: &str, issue_id: &str) -> Result<String> {
+    let added = gh
+        .mutate(
+            "mutation($p: ID!, $c: ID!) { addProjectV2ItemById(input: {projectId: $p, contentId: $c}) { item { id } } }",
+            json!({ "p": project_id, "c": issue_id }),
+        )
+        .await;
+    match added {
+        Ok(d) => d["addProjectV2ItemById"]["item"]["id"].as_str().map(String::from).ok_or_else(|| Error("GitHub didn't return the project item.".into())),
+        Err(e) if e.0.contains("already exists") => find_item(gh, project_id, issue_id).await?.ok_or(e),
+        Err(e) => Err(e),
+    }
+}
+
+/// Create an issue (optionally as a sub-issue) and put it in the project; returns its item.
+async fn issue_create_with(gh: &GitHub, project_id: String, repo_id: String, title: String, type_id: Option<String>, parent_id: Option<String>) -> Result<Item> {
+    let title = title.trim();
+    if title.is_empty() {
+        return Err(Error("The title can't be empty.".into()));
+    }
+    let mut input = json!({ "repositoryId": node_id(&repo_id)?, "title": title });
+    if let Some(t) = &type_id {
+        input["issueTypeId"] = json!(node_id(t)?);
+    }
+    if let Some(p) = &parent_id {
+        input["parentIssueId"] = json!(node_id(p)?);
+    }
+    let created = gh.mutate("mutation($i: CreateIssueInput!) { createIssue(input: $i) { issue { id } } }", json!({ "i": input })).await?;
+    let issue_id = created["createIssue"]["issue"]["id"].as_str().ok_or_else(|| Error("GitHub didn't return the new issue.".into()))?.to_string();
+    let item_id = add_item(gh, node_id(&project_id)?, &issue_id).await?;
+    item(gh, &item_id).await
+}
+
+#[tauri::command]
+pub async fn issue_create(gh: State<'_, GitHub>, project_id: String, repo_id: String, title: String, type_id: Option<String>, parent_id: Option<String>) -> Result<Item> {
+    issue_create_with(&gh, project_id, repo_id, title, type_id, parent_id).await
+}
+
 // ---------------------------------------------------------------- commands
 
 #[tauri::command]
@@ -1080,7 +1160,9 @@ mod tests {
                 i.issue.title.chars().take(50).collect::<String>()
             );
         }
-        assert_eq!(p.items.len(), 84);
+        // Every item loads (the project grows, so no fixed count).
+        assert!(p.items.len() >= 84, "{}", p.items.len());
+        assert_eq!(p.hidden, 0);
     }
 
     /// Live writes against the throwaway sandbox project (arshadm's "GHBuddy test", #1):
@@ -1251,5 +1333,35 @@ mod tests {
         assert_eq!(z["labels"]["nodes"].as_array().unwrap().len(), before["labels"]["nodes"].as_array().unwrap().len());
         assert_eq!(z["assignees"]["nodes"].as_array().unwrap().len(), before["assignees"]["nodes"].as_array().unwrap().len());
         println!("ok: title, body, type, label, assignee and comment written, read back and restored");
+    }
+
+    /// Live create on the sandbox (spec §4.4): a top-level issue and a sub-issue (which the
+    /// project's auto-add workflow may add first), each in the project exactly once; then
+    /// both are closed as not planned to keep the sandbox tidy.
+    /// `cargo test live_sandbox_create -- --ignored --nocapture`.
+    #[tokio::test]
+    #[ignore]
+    async fn live_sandbox_create() {
+        let gh = GitHub::default();
+        let p = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(p.title, "GHBuddy test", "only ever write to the sandbox");
+        let parent = p.items.iter().find(|i| i.issue.title == "Feature A2: compaction").unwrap();
+        let repo_id = parent.issue.repo_id.clone();
+        let meta = repo_meta_with(&gh, "arshadm".into(), "ghbuddy-sandbox".into()).await.unwrap();
+        let task = meta["issueTypes"]["nodes"].as_array().unwrap().iter().find(|t| t["name"] == "Task").unwrap()["id"].as_str().unwrap().to_string();
+
+        let top = issue_create_with(&gh, p.id.clone(), repo_id.clone(), "GHBuddy live create (top)".into(), Some(task.clone()), None).await.unwrap();
+        assert_eq!(top.issue.issue_type.as_ref().map(|t| t.name.as_str()), Some("Task"));
+        assert!(top.issue.parent.is_none());
+        let sub = issue_create_with(&gh, p.id.clone(), repo_id, "GHBuddy live create (sub)".into(), Some(task), Some(parent.issue.id.clone())).await.unwrap();
+        assert_eq!(sub.issue.parent.as_ref().map(|x| x.id.as_str()), Some(parent.issue.id.as_str()));
+
+        let q = load(&gh, "arshadm", 1).await.unwrap();
+        for it in [&top, &sub] {
+            assert_eq!(q.items.iter().filter(|i| i.issue.id == it.issue.id).count(), 1, "{} in the project once", it.issue.title);
+        }
+        let r = apply(&gh, &p.id, &[Op::Close { issue_id: top.issue.id.clone(), reason: "NOT_PLANNED".into() }, Op::Close { issue_id: sub.issue.id.clone(), reason: "NOT_PLANNED".into() }]).await.unwrap();
+        assert!(r.iter().all(|x| x.ok), "{r:?}");
+        println!("ok: created #{} and sub-issue #{} once each in the project; closed both", top.issue.number, sub.issue.number);
     }
 }

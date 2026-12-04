@@ -3,7 +3,7 @@
      hierarchy changes go through plans (undoable, like drags); the rest are direct
      edits that patch the loaded project when GitHub accepts them. -->
 <script lang="ts">
-	import { errorText, issues, parseRepo, type IssueComment, type IssueDetail, type RepoMeta } from '#lib/api.js';
+	import { errorText, issues, type IssueComment, type IssueDetail, type RepoMeta } from '#lib/api.js';
 	import { markdown } from '#lib/markdown.js';
 	import { labelStyle, prIcon } from '#lib/project/look.js';
 	import { isInvalid, planBoardMove, planSectionMove, planSetParent, planState, planSubOrder, type Plan } from '#lib/project/plan.js';
@@ -14,6 +14,8 @@
 	import type { Issue, ProjectData } from '#lib/project/types.js';
 	import { session as auth } from '#lib/session.svelte.js';
 	import { ago } from '#lib/time.js';
+	import { parentSection, repoMeta } from '#lib/project/create.js';
+	import QuickCreate from './QuickCreate.svelte';
 	import TypeMark from './TypeMark.svelte';
 
 	let {
@@ -44,7 +46,6 @@
 	let comments = $state<IssueComment[]>([]);
 	let loadError = $state('');
 	let meta = $state<RepoMeta | null>(null);
-	const metaCache = new Map<string, Promise<RepoMeta>>();
 	let loadedFor = '';
 
 	async function loadDetail(id: string) {
@@ -66,18 +67,17 @@
 		editingTitle = false;
 		editingBody = false;
 		picker = null;
+		subDraft = false;
 		void loadDetail(id);
 	});
 	$effect(() => {
 		const repo = issue?.repo;
 		if (!repo) return;
-		if (!metaCache.has(repo)) metaCache.set(repo, issues.repoMeta(parseRepo(repo)));
-		metaCache
-			.get(repo)!
+		repoMeta(repo)
 			.then((m) => {
 				if (issue?.repo === repo) meta = m;
 			})
-			.catch(() => metaCache.delete(repo));
+			.catch(() => {});
 	});
 
 	async function earlier() {
@@ -225,6 +225,17 @@
 		if (!o || !child || !issue) return;
 		run(planSubOrder(ctx, issue.id, child, o.below ? { afterId: o.id } : { beforeId: o.id }));
 	}
+
+	// Add sub-issue: created in this issue's repository and section (spec §4.4).
+	let subDraft = $state(false);
+	async function createSub(title: string, typeId: string | null, open: boolean) {
+		if (!issue) return;
+		const parentId = issue.id;
+		if (open) subDraft = false;
+		const id = await project.create({ repoId: issue.repoId, title, typeId, parentId, section: parentSection(ctx, parentId) }, r);
+		if (open && id) onselect(id);
+	}
+	const subPending = $derived(project.pending.filter((p) => p.parentId === issueId));
 
 	// ---- Description.
 	let editingBody = $state(false);
@@ -493,6 +504,7 @@
 			<!-- 7. Sub-issues -->
 			{#snippet subActions()}
 				{#if issue.subTotal}<span class="text-muted">{issue.subCompleted} of {issue.subTotal} done</span>{/if}
+				{#if issue.state === 'OPEN'}<button class="text-accent hover:underline" onclick={() => (subDraft = !subDraft)}>{subDraft ? 'Cancel' : 'Add sub-issue'}</button>{/if}
 				<button class="text-accent hover:underline" onclick={() => openPicker('existing')}>{picker === 'existing' ? 'Cancel' : 'Add existing…'}</button>
 			{/snippet}
 			{@render heading('Sub-issues', subActions)}
@@ -540,9 +552,17 @@
 						{/if}
 					</li>
 				{:else}
-					<li class="text-muted">None</li>
+					{#if !subPending.length && !subDraft}<li class="text-muted">None</li>{/if}
+				{/each}
+				{#each subPending as p (p.key)}
+					<li class="flex items-center gap-1.5 py-0.5 pl-5 text-muted" aria-busy="true">
+						<span class="icon-[lucide--loader-circle] size-3.5 animate-spin"></span><span class="truncate">{p.title}</span>
+					</li>
 				{/each}
 			</ul>
+			{#if subDraft}
+				<div class="-mx-1"><QuickCreate repo={issue.repo} sub={true} oncreate={createSub} oncancel={() => (subDraft = false)} /></div>
+			{/if}
 
 			<!-- 8. Linked pull requests -->
 			{#if issue.pullRequests.length || detail?.closedByPullRequestsReferences.nodes.length}

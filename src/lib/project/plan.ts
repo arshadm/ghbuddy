@@ -20,7 +20,7 @@ const label = (ctx: Ctx, key: SectionKey) =>
 	key === 'backlog' ? 'the backlog' : (ctx.r.sprint?.iterations.find((i) => `sprint:${i.id}` === key)?.title ?? 'a sprint');
 
 /** The inverse of setting `fieldId` on `item`: restore its old value, or clear it. */
-function restore(item: Item, fieldId: string, kind: 'sprint' | 'status'): Op {
+export function restore(item: Item, fieldId: string, kind: 'sprint' | 'status'): Op {
 	const old = item.values[fieldId];
 	if (!old) return { op: 'clearField', itemId: item.id, fieldId };
 	return kind === 'sprint' ? { op: 'setSprint', itemId: item.id, fieldId, iterationId: old } : { op: 'setStatus', itemId: item.id, fieldId, optionId: old };

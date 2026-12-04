@@ -254,4 +254,6 @@ export const issues = {
 	labels: (id: string, add: string[], remove: string[]) => invoke<void>('issue_labels', { id, add, remove }),
 	assignees: (id: string, add: string[], remove: string[]) => invoke<void>('issue_assignees', { id, add, remove }),
 	comment: (id: string, body: string) => invoke<IssueComment>('issue_comment', { id, body }),
+	create: (projectId: string, repoId: string, title: string, typeId: string | null, parentId: string | null) =>
+		invoke<import('./project/types').Item>('issue_create', { projectId, repoId, title, typeId, parentId }),
 };

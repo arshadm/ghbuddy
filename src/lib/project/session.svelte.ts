@@ -1,10 +1,17 @@
 // The open project and changes to it (spec §8): a plan is applied to the screen at
 // once, sent to GitHub, and only the ops GitHub refused are rolled back. The last
 // successful action can be undone.
-import { errorText, projects } from '#lib/api.js';
+import { errorText, issues, projects } from '#lib/api.js';
 import { applyOps } from './apply';
 import { inverse, type Plan } from './plan';
-import { undoOps, type Issue, type ProjectData, type Step } from './types';
+import { planNewItem, withNewItem } from './create';
+import type { Resolved } from './roles';
+import type { SectionKey } from './tree';
+import { undoOps, type Issue, type Item, type ProjectData, type Step } from './types';
+
+/** A quick-created issue on its way to GitHub (spec §8.1.4): shown with a spinner. */
+export type Pending = { key: number; title: string; section: SectionKey; parentId: string | null };
+export type NewIssue = { repoId: string; title: string; typeId: string | null; parentId: string | null; section: SectionKey };
 
 export type Toast = { id: number; message: string; error: boolean; undo: Plan | null };
 
@@ -13,7 +20,9 @@ export class ProjectSession {
 	/** Requests in flight (a "saving" hint). */
 	saving = $state(0);
 	toast = $state<Toast | null>(null);
+	pending = $state<Pending[]>([]);
 	private toastId = 0;
+	private pendingKey = 0;
 
 	private show(message: string, error: boolean, undo: Plan | null) {
 		this.toast = { id: ++this.toastId, message, error, undo };
@@ -52,6 +61,34 @@ export class ProjectSession {
 		} finally {
 			this.saving--;
 		}
+	}
+
+	/** Create an issue in the project where it was asked for (spec §4.4): GitHub creates it
+	 *  and adds it to the project, then its sprint, Status and place are set. Returns the
+	 *  new issue's id, or null if it failed (with a message). */
+	async create(n: NewIssue, r: Resolved): Promise<string | null> {
+		const data = this.data;
+		if (!data) return null;
+		const projectId = data.id;
+		const p: Pending = { key: ++this.pendingKey, title: n.title.trim(), section: n.section, parentId: n.parentId };
+		this.pending = [...this.pending, p];
+		this.saving++;
+		let item: Item;
+		try {
+			item = await issues.create(projectId, n.repoId, p.title, n.typeId, n.parentId);
+		} catch (e) {
+			this.show(`Couldn't create "${p.title}": ${errorText(e)}`, true, null);
+			return null;
+		} finally {
+			this.pending = this.pending.filter((x) => x.key !== p.key);
+			this.saving--;
+		}
+		if (this.data?.id !== projectId) return null;
+		this.data = withNewItem(this.data, item);
+		const plan = planNewItem({ data: this.data, r }, item, n.section);
+		if (plan.steps.length) await this.run(plan, false);
+		else this.show(plan.summary, false, null);
+		return item.issue.id;
 	}
 
 	/** Change an issue in the loaded project after a direct edit (title, labels…). */

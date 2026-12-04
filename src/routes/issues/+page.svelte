@@ -158,7 +158,18 @@
 			<div class="flex min-h-0 flex-1">
 				<div class="flex min-w-0 flex-1 flex-col">
 					{#if tab === 'sprints'}
-						<SprintsView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
+						<SprintsView
+							{data}
+							{r}
+							{prefs}
+							projectKey={key}
+							{today}
+							{selected}
+							onselect={(id) => (selected = id)}
+							onplan={(p) => project.run(p)}
+							oncreate={(n) => project.create(n, r)}
+							pending={project.pending}
+						/>
 					{:else}
 						<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
 					{/if}
