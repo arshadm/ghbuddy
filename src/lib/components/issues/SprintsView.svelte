@@ -205,6 +205,8 @@
 		const el = e.target as HTMLElement;
 		const rowEl = el.closest<HTMLElement>('[data-row]');
 		const headerEl = el.closest<HTMLElement>('[data-section-header]');
+		// Elsewhere in a section (its "+ New issue…" row, the space under its rows): the end of it.
+		const bodyEl = rowEl || headerEl ? null : el.closest<HTMLElement>('[data-section]');
 		const top = (target: HTMLElement, bottom: boolean) => {
 			const rb = target.getBoundingClientRect();
 			return (bottom ? rb.bottom : rb.top) - box.top + list!.scrollTop;
@@ -236,13 +238,19 @@
 				lineTop = top(rowEl, zone === 'after');
 				indent = row.depth;
 			}
-		} else if (headerEl) {
-			sectionKey = headerEl.dataset.sectionHeader as SectionKey;
+		} else if (headerEl || bodyEl) {
+			sectionKey = (headerEl ? headerEl.dataset.sectionHeader : bodyEl!.dataset.section) as SectionKey;
 			const s = sections.find((x) => x.key === sectionKey)!;
 			const roots = s.rows.filter((row) => row.depth === 0 && !row.ghost && row.item && row.id !== drag!.issueId);
 			target = { kind: 'header', section: sectionKey, afterItemId: roots.length ? roots.at(-1)!.item!.id : undefined };
-			lineTop = top(headerEl, true);
-			header = true;
+			if (headerEl) {
+				lineTop = top(headerEl, true);
+				header = true;
+			} else {
+				// A line where the issue will go: above the "+ New issue…" row, else under the header.
+				const at = bodyEl!.querySelector<HTMLElement>('[data-new-issue]');
+				lineTop = at ? top(at, false) : top(bodyEl!.querySelector<HTMLElement>('[data-section-header]')!, true);
+			}
 			// Hovering a closed section opens it.
 			if (!isOpen(s) && openFor !== sectionKey) {
 				clearTimeout(openTimer);
@@ -470,7 +478,7 @@
 {/snippet}
 
 {#snippet section(s: Section)}
-	<section class="border-b border-line" aria-label={s.iteration?.title ?? 'Backlog'}>
+	<section class="border-b border-line" aria-label={s.iteration?.title ?? 'Backlog'} data-section={s.key}>
 		{@render header(s)}
 		{#if isOpen(s)}
 			{@const topDraft = draft && draft.section === s.key && !draft.parentId}
