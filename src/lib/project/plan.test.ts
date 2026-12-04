@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyOps } from './apply';
 import { issue, item, link, SPRINT, STATUS } from './fixtures';
-import { inverse, isInvalid, planSectionMove, type Ctx, type Plan } from './plan';
+import { inverse, isInvalid, planBoardMove, planFixStale, planSectionMove, planState, staleClosed, type Ctx, type Plan } from './plan';
 import { resolve } from './roles';
 import type { Item, ProjectData } from './types';
 
@@ -21,7 +21,7 @@ function ctx(items: Item[], noBacklog = false): Ctx {
 	};
 	return { data, r: resolve(data) };
 }
-const ok = (p: ReturnType<typeof planSectionMove>): Plan => {
+const ok = (p: Plan | { invalid: string }): Plan => {
 	if (isInvalid(p)) throw new Error(p.invalid);
 	return p;
 };
@@ -140,5 +140,62 @@ describe('applyOps', () => {
 		expect(get(d, 'Y').state).toBe('CLOSED');
 		expect(get(applyOps(d, [{ op: 'reopen', issueId: 'Y' }]), 'Y').state).toBe('OPEN');
 		expect(JSON.stringify(c.data)).toBe(frozen);
+	});
+});
+
+describe('planBoardMove (spec §6.4)', () => {
+	const c = () => ctx([item(issue('A'), 's1', 'Todo'), item(issue('B', { state: 'CLOSED', stateReason: 'COMPLETED' }), 's1', 'Done'), item(issue('C', { state: 'CLOSED' }), 's1', 'In Review'), item(issue('D'), 's1', 'Done')]);
+	const kinds = (p: ReturnType<typeof planBoardMove>) => (isInvalid(p) ? p.invalid : p.steps.map((s) => `${s.op.op}${'optionId' in s.op ? ':' + s.op.optionId : ''}`));
+	it('between ordinary columns: Status only', () => {
+		expect(kinds(planBoardMove(c(), 'A', 'In Progress'))).toEqual(['setStatus:In Progress']);
+	});
+	it('into Done closes as completed', () => {
+		const p = ok(planBoardMove(c(), 'A', 'Done'));
+		expect(kinds(p)).toEqual(['setStatus:Done', 'close']);
+		expect(p.steps[1].op).toEqual({ op: 'close', issueId: 'A', reason: 'COMPLETED' });
+		expect(p.summary).toMatch(/^Closed #\d+ as done$/);
+	});
+	it('out of Done reopens first, then sets Status', () => {
+		expect(kinds(planBoardMove(c(), 'B', 'In Review'))).toEqual(['reopen', 'setStatus:In Review']);
+	});
+	it('a closed issue with a stale Status dropped in Done only fixes Status', () => {
+		expect(kinds(planBoardMove(c(), 'C', 'Done'))).toEqual(['setStatus:Done']);
+	});
+	it('an open issue sitting in Done moved out: Status only', () => {
+		expect(kinds(planBoardMove(c(), 'D', 'Todo'))).toEqual(['setStatus:Todo']);
+	});
+	it('same column: only a reorder, or nothing', () => {
+		expect(kinds(planBoardMove(c(), 'A', 'Todo'))).toBe('Already here.');
+		expect(kinds(planBoardMove(c(), 'D', 'Todo', 'PVTI_B'))).toEqual(['setStatus:Todo', 'position']);
+	});
+	it('undo restores state and Status', () => {
+		const x = c();
+		const p = ok(planBoardMove(x, 'B', 'In Progress'));
+		const back = applyOps(applyOps(x.data, ops(p)), ops(inverse(p)));
+		expect(state(back)).toEqual(state(x.data));
+		expect(inverse(p).steps.at(-1)!.op).toEqual({ op: 'close', issueId: 'B', reason: 'COMPLETED' });
+	});
+});
+
+describe('planState and stale statuses (spec §6.4, §6.6)', () => {
+	const c = () => ctx([item(issue('A'), 's1', 'In Progress'), item(issue('B', { state: 'CLOSED' }), undefined, 'Backlog'), item(issue('C', { state: 'CLOSED' }), 's1', 'Done'), item(issue('D', { state: 'CLOSED' }), 's1')]);
+	it('closing sets Done; not planned keeps the reason', () => {
+		expect(ok(planState(c(), 'A', 'close')).steps.map((s) => s.op.op)).toEqual(['setStatus', 'close']);
+		expect(ok(planState(c(), 'A', 'closeNotPlanned')).steps[1].op).toMatchObject({ reason: 'NOT_PLANNED' });
+	});
+	it('reopening: Todo in a sprint, Backlog outside', () => {
+		expect(ok(planState(c(), 'C', 'reopen')).steps.map((s) => s.op)).toContainEqual({ op: 'setStatus', itemId: 'PVTI_C', fieldId: STATUS, optionId: 'Todo' });
+		expect(ok(planState(c(), 'B', 'reopen')).steps.length).toBe(1); // already Backlog
+		expect(isInvalid(planState(c(), 'A', 'reopen'))).toBe(true);
+	});
+	it('finds and fixes closed issues with an old Status', () => {
+		const x = c();
+		expect(staleClosed(x).map((i) => i.issue.id)).toEqual(['B', 'D']);
+		const p = ok(planFixStale(x));
+		expect(p.steps.map((s) => s.op)).toEqual([
+			{ op: 'setStatus', itemId: 'PVTI_B', fieldId: STATUS, optionId: 'Done' },
+			{ op: 'setStatus', itemId: 'PVTI_D', fieldId: STATUS, optionId: 'Done' },
+		]);
+		expect(p.steps[1].undo).toEqual({ op: 'clearField', itemId: 'PVTI_D', fieldId: STATUS });
 	});
 });

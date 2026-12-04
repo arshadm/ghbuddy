@@ -30,3 +30,29 @@ export function boardColumns(items: Item[], sprintFieldId: string, iterationId: 
 	}
 	return columns;
 }
+
+/** A swimlane: one Epic's cards (or "No epic"), in the same columns. */
+export type Lane = { id: string | null; title: string; number: number | null; color: string | null; columns: Column[]; done: number; total: number };
+
+export type LaneEpic = { id: string; title: string; number: number; color: string; /** Sort key: the epic's project position. */ rank: number };
+
+/** Split columns into lanes by each card's Epic (spec §4.2.7): an epic's own card
+ *  goes in its lane; lanes in the epics' project order, "No epic" last. */
+export function boardLanes(columns: Column[], epicFor: (item: Item) => LaneEpic | null, doneOptionId: string | null): Lane[] {
+	const lanes = new Map<string | null, Lane & { rank: number }>();
+	for (const col of columns) {
+		for (const card of col.cards) {
+			const e = epicFor(card.item);
+			const key = e?.id ?? null;
+			let lane = lanes.get(key);
+			if (!lane) {
+				lane = { id: key, title: e?.title ?? 'No epic', number: e?.number ?? null, color: e?.color ?? null, columns: columns.map((c) => ({ ...c, cards: [] })), done: 0, total: 0, rank: e?.rank ?? Infinity };
+				lanes.set(key, lane);
+			}
+			lane.columns.find((c) => c.optionId === col.optionId)!.cards.push(card);
+			lane.total++;
+			if (col.optionId === doneOptionId) lane.done++;
+		}
+	}
+	return [...lanes.values()].sort((a, b) => a.rank - b.rank).map(({ rank: _rank, ...lane }) => lane);
+}

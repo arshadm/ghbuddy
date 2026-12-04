@@ -970,6 +970,18 @@ mod tests {
             restore(&status_id, &before_status, false),
         ]).await.unwrap();
         assert_eq!(r.iter().map(|x| x.ok).collect::<Vec<_>>(), [true, false, true]);
-        println!("ok: moved, verified, undone; partial failure reported per op");
+
+        // Close as completed (the board's Done), check, then reopen.
+        let issue_id = item.issue.id.clone();
+        let r = apply(&gh, &p.id, &[Op::Close { issue_id: issue_id.clone(), reason: "COMPLETED".into() }]).await.unwrap();
+        assert!(r[0].ok, "{r:?}");
+        let c = load(&gh, "arshadm", 1).await.unwrap();
+        let closed = c.items.iter().find(|i| i.issue.id == issue_id).unwrap();
+        assert_eq!((closed.issue.state.as_str(), closed.issue.state_reason.as_deref()), ("CLOSED", Some("COMPLETED")));
+        let r = apply(&gh, &p.id, &[Op::Reopen { issue_id: issue_id.clone() }]).await.unwrap();
+        assert!(r[0].ok, "{r:?}");
+        let o = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(o.items.iter().find(|i| i.issue.id == issue_id).unwrap().issue.state, "OPEN");
+        println!("ok: moved, verified, undone; partial failure reported per op; closed and reopened");
     }
 }

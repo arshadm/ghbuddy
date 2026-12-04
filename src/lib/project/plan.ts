@@ -111,3 +111,97 @@ export function inverse(plan: Plan): Plan {
 }
 
 export const isInvalid = (p: Plan | Invalid): p is Invalid => 'invalid' in p;
+
+// ---- Board and issue state (spec §6.4, §6.6).
+
+const optionName = (ctx: Ctx, id: string | null) => ctx.r.status?.options.find((o) => o.id === id)?.name ?? 'no status';
+
+/** Position steps placing `item` after `afterItemId` (null = first), or none if it's already there. */
+function positionSteps(ctx: Ctx, item: Item, afterItemId: string | null | undefined): Step[] {
+	if (afterItemId === undefined || afterItemId === item.id) return [];
+	const idx = ctx.data.items.indexOf(item);
+	const before = idx > 0 ? ctx.data.items[idx - 1].id : null;
+	if (before === afterItemId) return [];
+	return [{ op: { op: 'position', itemId: item.id, afterId: afterItemId }, undo: { op: 'position', itemId: item.id, afterId: before } }];
+}
+
+const closeStep = (item: Item, reason: 'COMPLETED' | 'NOT_PLANNED'): Step => ({ op: { op: 'close', issueId: item.issue.id, reason }, undo: { op: 'reopen', issueId: item.issue.id } });
+const reopenStep = (item: Item): Step => {
+	const r = item.issue.stateReason;
+	const reason = r === 'NOT_PLANNED' || r === 'DUPLICATE' ? r : 'COMPLETED';
+	return { op: { op: 'reopen', issueId: item.issue.id }, undo: { op: 'close', issueId: item.issue.id, reason } };
+};
+function statusStep(ctx: Ctx, item: Item, optionId: string): Step | null {
+	const status = ctx.r.status!;
+	if (item.values[status.id] === optionId) return null;
+	return { op: { op: 'setStatus', itemId: item.id, fieldId: status.id, optionId }, undo: restore(item, status.id, 'status') };
+}
+
+/** Drop a card in a board column (spec §6.4): Status, plus close/reopen across Done. */
+export function planBoardMove(ctx: Ctx, issueId: string, toOptionId: string, afterItemId?: string | null): Plan | Invalid {
+	const { status, roles } = ctx.r;
+	const item = ctx.data.items.find((i) => i.issue.id === issueId);
+	if (!item) return { invalid: 'This issue is not in the project.' };
+	if (!status) return { invalid: 'This project has no Status field.' };
+	const n = item.issue.number;
+	const closed = item.issue.state === 'CLOSED';
+	const toDone = toOptionId === roles.done;
+	const steps: Step[] = [];
+	let summary: string;
+	if (toDone) {
+		const s = statusStep(ctx, item, toOptionId);
+		if (s) steps.push(s);
+		if (!closed) steps.push(closeStep(item, 'COMPLETED'));
+		summary = closed ? `Moved #${n} to ${optionName(ctx, toOptionId)}` : `Closed #${n} as done`;
+	} else {
+		if (closed) steps.push(reopenStep(item));
+		const s = statusStep(ctx, item, toOptionId);
+		if (s) steps.push(s);
+		summary = closed ? `Reopened #${n} in ${optionName(ctx, toOptionId)}` : `Moved #${n} to ${optionName(ctx, toOptionId)}`;
+	}
+	const pos = positionSteps(ctx, item, afterItemId);
+	steps.push(...pos);
+	if (!steps.length) return { invalid: 'Already here.' };
+	if (steps.length === pos.length) summary = `Moved #${n}`;
+	return { steps, summary };
+}
+
+/** Close or reopen from a menu or the detail panel (spec §6.4): closing sets Status done;
+ *  reopening sets todo in a sprint, backlog outside one. */
+export function planState(ctx: Ctx, issueId: string, action: 'close' | 'closeNotPlanned' | 'reopen'): Plan | Invalid {
+	const { status, roles, sprint } = ctx.r;
+	const item = ctx.data.items.find((i) => i.issue.id === issueId);
+	if (!item) return { invalid: 'This issue is not in the project.' };
+	const n = item.issue.number;
+	const closed = item.issue.state === 'CLOSED';
+	const steps: Step[] = [];
+	if (action === 'reopen') {
+		if (!closed) return { invalid: 'It is already open.' };
+		steps.push(reopenStep(item));
+		const inSprint = !!(sprint && item.values[sprint.id] && sprint.iterations.some((i) => i.id === item.values[sprint.id]));
+		const to = inSprint ? roles.todo : (roles.backlog ?? roles.todo);
+		const s = status && to ? statusStep(ctx, item, to) : null;
+		if (s) steps.push(s);
+		return { steps, summary: `Reopened #${n}` };
+	}
+	if (closed) return { invalid: 'It is already closed.' };
+	const s = status && roles.done ? statusStep(ctx, item, roles.done) : null;
+	if (s) steps.push(s);
+	steps.push(closeStep(item, action === 'close' ? 'COMPLETED' : 'NOT_PLANNED'));
+	return { steps, summary: action === 'close' ? `Closed #${n} as done` : `Closed #${n} as not planned` };
+}
+
+/** Closed issues whose Status isn't done (closed outside GHBuddy, spec §6.6). */
+export function staleClosed(ctx: Ctx): Item[] {
+	const { status, roles } = ctx.r;
+	if (!status || !roles.done) return [];
+	return ctx.data.items.filter((i) => i.issue.state === 'CLOSED' && i.values[status.id] !== roles.done);
+}
+
+/** Set those issues' Status to done. */
+export function planFixStale(ctx: Ctx): Plan | Invalid {
+	const items = staleClosed(ctx);
+	if (!items.length) return { invalid: 'Nothing to fix.' };
+	const steps = items.map((i) => statusStep(ctx, i, ctx.r.roles.done!)!).filter(Boolean);
+	return { steps, summary: `Set ${steps.length} closed issue${steps.length === 1 ? '' : 's'} to ${optionName(ctx, ctx.r.roles.done)}` };
+}

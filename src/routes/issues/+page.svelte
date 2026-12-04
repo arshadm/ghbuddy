@@ -7,6 +7,7 @@
 	import UndoToast from '#lib/components/issues/UndoToast.svelte';
 	import { ProjectSession } from '#lib/project/session.svelte.js';
 	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { isInvalid, planFixStale, staleClosed } from '#lib/project/plan.js';
 	import { resolve } from '#lib/project/roles.js';
 	import { localToday } from '#lib/project/sprints.js';
 	import { parseProjectKey } from '#lib/project/types.js';
@@ -67,6 +68,13 @@
 	});
 
 	const r = $derived(data ? resolve(data, prefs) : null);
+	/** Closed issues whose Status on GitHub isn't done (spec §6.6). */
+	const stale = $derived(data && r ? staleClosed({ data, r }).length : 0);
+	function fixStale() {
+		if (!data || !r) return;
+		const plan = planFixStale({ data, r });
+		if (!isInvalid(plan)) void project.run(plan);
+	}
 	const setTab = (t: 'sprints' | 'board') => key && setProjectPrefs(key, { tab: t });
 </script>
 
@@ -114,11 +122,19 @@
 		{#if error}
 			<p class="m-6 rounded-md border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad">{error}</p>
 		{/if}
+		{#if data && r && stale}
+			<div class="flex items-center gap-2 border-b border-line bg-warn/10 px-6 py-1.5 text-sm">
+				<span class="icon-[lucide--triangle-alert] size-4 text-warn"></span>
+				<span>{stale} closed issue{stale === 1 ? '' : 's'} still {stale === 1 ? 'has' : 'have'} an old Status on GitHub.</span>
+				<button class="font-medium text-accent hover:underline" onclick={fixStale}>Set to {r.status?.options.find((o) => o.id === r.roles.done)?.name ?? 'Done'}</button>
+				<a href="{data.url}/workflows" class="ml-auto text-xs text-muted hover:text-fg" title="Turn on GitHub's 'Item closed' workflow to keep Status in step">Fix it on GitHub ↗</a>
+			</div>
+		{/if}
 		{#if data && r}
 			{#if tab === 'sprints'}
 				<SprintsView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
 			{:else}
-				<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} />
+				<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
 			{/if}
 		{:else if loading}
 			<p class="m-6 text-sm text-muted">Loading {key.replace('/', ' #')}…</p>
