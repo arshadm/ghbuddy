@@ -11,6 +11,7 @@
 	import type { Item, ProjectData, ProjectPrefs } from '#lib/project/types.js';
 	import { setProjectPrefs } from '#lib/settings.svelte.js';
 	import IssueMeta from './IssueMeta.svelte';
+	import RolloverPrompt from './RolloverPrompt.svelte';
 	import TypeMark from './TypeMark.svelte';
 
 	let {
@@ -259,6 +260,7 @@
 				{/each}
 			</select>
 			{#if sprint.id === groups.current?.id}<span class="rounded-full bg-accent/15 px-2 text-xs font-medium text-accent">Current</span>{/if}
+			{#if groups.past.some((p) => p.id === sprint.id)}<RolloverPrompt {data} {r} {today} iterationId={sprint.id} {onplan} />{/if}
 			<span class="text-muted">{sprintRange(sprint)} · {sprintWhen(sprint, today)} · {match ? `${total} of ${allColumns.reduce((n, c) => n + c.cards.length, 0)}` : total} issue{total === 1 ? '' : 's'}</span>
 			<div class="ml-auto flex items-center gap-1 text-xs" role="group" aria-label="Swimlanes">
 				<span class="mr-1 text-muted">Swimlanes</span>

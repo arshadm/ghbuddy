@@ -1,6 +1,7 @@
 // Plan user actions as ops plus their inverses (spec §6). Pure: the session
 // applies a plan optimistically, sends it, and keeps it for Undo.
 import type { Resolved } from './roles';
+import { classifySprints } from './sprints';
 import { sectionOf, type SectionKey } from './tree';
 import { undoOps, type Item, type Op, type ProjectData, type Step } from './types';
 
@@ -352,4 +353,32 @@ export function planSubOrder(ctx: Ctx, parentId: string, childId: string, place:
 	if (isInvalid(steps)) return steps;
 	if (!steps.length) return { invalid: 'Already here.' };
 	return { steps, summary: `Moved #${num(ctx, childId)}` };
+}
+
+// ---- Rollover (spec §6.5).
+
+/** Open issues left in a sprint. */
+export function unfinished(ctx: Ctx, iterationId: string): Item[] {
+	const { sprint } = ctx.r;
+	if (!sprint) return [];
+	return ctx.data.items.filter((i) => i.values[sprint.id] === iterationId && i.issue.state === 'OPEN');
+}
+
+/** Where a finished sprint's open issues go by default: the current sprint, else the next one. */
+export function rolloverTarget(ctx: Ctx, today: string): SectionKey {
+	const g = classifySprints(ctx.r.sprint?.iterations ?? [], today);
+	const to = g.current ?? g.upcoming[0];
+	return to ? `sprint:${to.id}` : 'backlog';
+}
+
+/** Move a sprint's open issues (sub-issues included) to another sprint, keeping their
+ *  Status, or to the backlog by its rule; one plan, so one Undo. */
+export function planRollover(ctx: Ctx, fromIterationId: string, to: SectionKey): Plan | Invalid {
+	const open = unfinished(ctx, fromIterationId);
+	if (!open.length) return { invalid: 'Nothing left to move.' };
+	if (to === `sprint:${fromIterationId}`) return { invalid: 'Already here.' };
+	const steps = open.flatMap((i) => sectionSteps(ctx, i, to));
+	const from = ctx.r.sprint?.iterations.find((i) => i.id === fromIterationId)?.title ?? 'the sprint';
+	const where = to === 'backlog' ? 'Backlog' : (ctx.r.sprint?.iterations.find((i) => `sprint:${i.id}` === to)?.title ?? 'another sprint');
+	return { steps, summary: `Moved ${open.length} unfinished issue${open.length === 1 ? '' : 's'} from ${from} to ${where}` };
 }

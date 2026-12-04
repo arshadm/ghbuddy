@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyOps } from './apply';
 import { issue, item, link, SPRINT, STATUS } from './fixtures';
-import { inverse, isInvalid, planBoardMove, planDrop, planFixStale, planMakeTopLevel, planSectionMove, planSetParent, planState, planSubOrder, staleClosed, type Ctx, type Plan } from './plan';
+import { inverse, isInvalid, planBoardMove, planDrop, planFixStale, planMakeTopLevel, planSectionMove, planSetParent, planState, planRollover, planSubOrder, rolloverTarget, staleClosed, unfinished, type Ctx, type Plan } from './plan';
 import { resolve } from './roles';
 import type { Item, ProjectData } from './types';
 
@@ -293,5 +293,38 @@ describe('detail panel plans', () => {
 		const c = tree();
 		expect(ok(planSubOrder(c, 'F', 'T2', { beforeId: 'T1' })).steps.map((s) => s.op)).toEqual([{ op: 'reorderSub', parentId: 'F', childId: 'T2', afterId: null, beforeId: 'T1' }]);
 		expect(isInvalid(planSubOrder(c, 'F', 'T2', { afterId: 'T1' }))).toBe(true);
+	});
+});
+
+describe('rollover (spec §6.5)', () => {
+	function sprint1Done() {
+		const a = issue('A'), b = issue('B'), c = issue('C', { state: 'CLOSED' }), d = issue('D');
+		link(a, b);
+		return ctx([item(a, 's1', 'Todo'), item(b, 's1', 'In Progress'), item(c, 's1', 'Done'), item(d, 's2', 'Todo')]);
+	}
+	it('moves only open issues, keeps their Status, and undoes in one step', () => {
+		const c = sprint1Done();
+		expect(unfinished(c, 's1').map((i) => i.issue.id)).toEqual(['A', 'B']);
+		expect(rolloverTarget(c, '2026-12-15')).toBe('sprint:s2');
+		const p = ok(planRollover(c, 's1', 'sprint:s2'));
+		expect(ops(p)).toEqual([
+			{ op: 'setSprint', itemId: 'PVTI_A', fieldId: SPRINT, iterationId: 's2' },
+			{ op: 'setSprint', itemId: 'PVTI_B', fieldId: SPRINT, iterationId: 's2' },
+		]);
+		expect(p.summary).toBe('Moved 2 unfinished issues from Sprint 1 to Sprint 2');
+		const d = after(c, p);
+		expect(state(d)).toEqual(['A:s2:Todo:OPEN', 'B:s2:In Progress:OPEN', 'C:s1:Done:CLOSED', 'D:s2:Todo:OPEN']);
+		expect(state(applyOps(d, ops(inverse(p))))).toEqual(state(c.data));
+	});
+	it('to the backlog: clears the sprint and sets Backlog', () => {
+		const p = ok(planRollover(sprint1Done(), 's1', 'backlog'));
+		expect(state(after(sprint1Done(), p)).slice(0, 2)).toEqual(['A:-:Backlog:OPEN', 'B:-:Backlog:OPEN']);
+	});
+	it('nothing to do', () => {
+		expect(isInvalid(planRollover(sprint1Done(), 's2', 'sprint:s2'))).toBe(true);
+		const done = ctx([item(issue('X', { state: 'CLOSED' }), 's1', 'Done')]);
+		expect(planRollover(done, 's1', 'sprint:s2')).toEqual({ invalid: 'Nothing left to move.' });
+		// After the last sprint, the target falls back to the backlog.
+		expect(rolloverTarget(done, '2027-01-30')).toBe('backlog');
 	});
 });

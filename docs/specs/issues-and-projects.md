@@ -1,7 +1,8 @@
 # Issues & Projects: Sprints view and Sprint board
 
-Status: **draft spec, not implemented**. Written 2026-12-04 against the live
-`teenygrad` project (org project #2) and GitHub's GraphQL schema as of that date.
+Status: **implemented** (all nine steps of §10, 2026-12-04). Written 2026-12-04
+against the live `teenygrad` project (org project #2) and GitHub's GraphQL schema
+as of that date. Real mouse drags on Linux/X11 still need a manual check.
 
 This spec adds an **Issues** section to GHBuddy built on **GitHub Issues** and
 **GitHub Projects (v2)**. It has two views:

@@ -15,6 +15,7 @@
 	import { tick } from 'svelte';
 	import IssueMeta from './IssueMeta.svelte';
 	import QuickCreate from './QuickCreate.svelte';
+	import RolloverPrompt from './RolloverPrompt.svelte';
 	import TypeMark from './TypeMark.svelte';
 
 	let {
@@ -359,6 +360,7 @@
 			{/if}
 		</span>
 	</button>
+	{#if s.group === 'past' && it}<span class="mr-2 shrink-0"><RolloverPrompt {data} {r} {today} iterationId={it.id} {onplan} /></span>{/if}
 	<button
 		class="mr-2 flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-xs text-muted opacity-0 group-hover/header:opacity-100 hover:bg-panel hover:text-fg focus:opacity-100"
 		onclick={() => startDraft(s.key, null)}
