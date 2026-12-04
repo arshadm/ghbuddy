@@ -89,6 +89,17 @@ export function parseProjectKey(key: string): { owner: string; number: number } 
 	return m ? { owner: m[1], number: Number(m[2]) } : null;
 }
 
+/** Menu labels for projects: the title, plus "owner #n" when titles clash or are unknown. */
+export function projectLabels(keys: string[], titles: Record<string, string>): Record<string, string> {
+	const count = new Map<string, number>();
+	for (const k of keys) if (titles[k]) count.set(titles[k], (count.get(titles[k]) ?? 0) + 1);
+	const plain = (k: string) => k.replace('/', ' #');
+	return Object.fromEntries(keys.map((k) => [k, !titles[k] ? plain(k) : count.get(titles[k])! > 1 ? `${titles[k]} (${plain(k)})` : titles[k]]));
+}
+
+/** The project Issues opens on: the default if still shown, else the first. */
+export const startProject = (keys: string[], preferred: string | null) => (preferred && keys.includes(preferred) ? preferred : (keys[0] ?? null));
+
 /** One change to GitHub (spec §6.1); mirrors `Op` in src-tauri/src/projects.rs. */
 export type Op =
 	| { op: 'setSprint'; itemId: string; fieldId: string; iterationId: string }

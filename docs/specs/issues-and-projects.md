@@ -114,8 +114,10 @@ Using the **local** date (not UTC), an iteration with `startDate` *s* and
    `icon-[lucide--square-kanban]` (check the name exists in
    `@iconify-json/lucide`; fall back to `kanban`).
 2. The page header (the existing `PageHeader`) carries:
-   - a **project switcher** (a dropdown of the projects ticked in Settings,
-     "teenygrad / teenygrad #2"), remembered as the last used;
+   - a **project switcher** next to the title (a dropdown of the projects
+     ticked in Settings, by title, "owner #n" added when titles clash). It
+     opens on the **default project** at launch (picked in Settings →
+     Projects, else the first ticked); a switch lasts until GHBuddy quits;
    - **tabs**: `Sprints` | `Board` (remembered per project);
    - the labelled **Refresh** button with "updated n min ago";
    - **Open on GitHub** (opens the project's URL).
@@ -383,8 +385,10 @@ Saved with the existing settings store (`settings.json`, `saveSetting`):
 ```ts
 /** Projects shown in Issues, in switcher order. Key: "owner/number", e.g. "teenygrad/2". */
 projects: string[];
-/** The project the Issues page opened last. */
-lastProject: string | null;
+/** The project Issues opens on at launch (else the first in `projects`). */
+defaultProject: string | null;
+/** Project titles by key, for the switcher. */
+projectTitles: Record<string, string>;
 /** Per-project options and view state. */
 projectPrefs: Record<string, ProjectPrefs>;
 /** Issue detail panel width (px). */
@@ -844,7 +848,7 @@ first on teenygrad. Creating it needs the user's OK.
 
 ### Step 2: Settings → Projects, and read-only views
 
-1. `settings`: add `projects`, `lastProject`, `projectPrefs`, `issuePanelWidth`.
+1. `settings`: add `projects`, `defaultProject`, `projectTitles`, `projectPrefs`, `issuePanelWidth`.
 2. Settings → Projects accordion (§4.7) with auto-detected fields and roles.
 3. `src/lib/project/{types,sprints,roles,tree}.ts` with tests.
 4. `/issues` route, nav item, project switcher, tabs, Refresh.

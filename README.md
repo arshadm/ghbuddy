@@ -12,7 +12,7 @@ GHBuddy signs in through the GitHub CLI: run `gh auth login` once. The token sta
 
 ## Issues and sprints
 
-1. In **Settings → Projects**, tick the GitHub Projects to plan with (from your monitored owners). A project needs an iteration field for sprints (e.g. "Sprint") and a single-select Status field; GHBuddy works out which Status options mean backlog, to do and done, and you can change them there.
+1. In **Settings → Projects**, tick the GitHub Projects to plan with (from your monitored owners) and pick the one Issues opens on; switch between them with the menu next to the Issues title. A project needs an iteration field for sprints (e.g. "Sprint") and a single-select Status field; GHBuddy works out which Status options mean backlog, to do and done, and you can change them there.
 2. Sprints themselves are made on GitHub (the project's iteration field settings). GHBuddy plans issues into them.
 3. Moving an issue into a sprint sets its Status to Todo; back to the backlog sets Backlog. A parent moves with its open sub-issues (hold ⌥/Alt to move only the parent). Every change has Undo.
 4. Changes are written to GitHub straight away; **Refresh** (⌘R / Ctrl+R) picks up changes made elsewhere.

@@ -35,15 +35,17 @@ type Settings = {
 	recentRepos: string[];
 	/** Projects shown in Issues ("owner/number"), in switcher order. */
 	projects: string[];
-	/** The project the Issues page showed last. */
-	lastProject: string | null;
+	/** The project Issues opens on at launch (else the first in `projects`). */
+	defaultProject: string | null;
+	/** Project titles by "owner/number", for the Issues project menu. */
+	projectTitles: Record<string, string>;
 	/** Per-project options and view state, by "owner/number". */
 	projectPrefs: Record<string, ProjectPrefs>;
 	/** Issues: the detail panel's width (px). */
 	issuePanelWidth: number;
 };
 
-const defaults: Settings = { ghPath: '', claudePath: '', claudeModel: '', theme: 'system', owners: [], navCollapsed: false, sidePanel: true, checksOpen: true, showReviewed: false, fileNavWidth: 272, splitRatio: 0.5, reviewDialogSize: null, diffMode: 'split', prOrder: {}, inProgress: [], recentRepos: [], projects: [], lastProject: null, projectPrefs: {}, issuePanelWidth: 420 };
+const defaults: Settings = { ghPath: '', claudePath: '', claudeModel: '', theme: 'system', owners: [], navCollapsed: false, sidePanel: true, checksOpen: true, showReviewed: false, fileNavWidth: 272, splitRatio: 0.5, reviewDialogSize: null, diffMode: 'split', prOrder: {}, inProgress: [], recentRepos: [], projects: [], defaultProject: null, projectTitles: {}, projectPrefs: {}, issuePanelWidth: 420 };
 
 const store = new LazyStore('settings.json');
 
@@ -80,4 +82,11 @@ export function setProjectPrefs(key: string, patch: Partial<ProjectPrefs>) {
 	const next: ProjectPrefs = { ...settings.projectPrefs[key], ...patch };
 	for (const k of Object.keys(next) as (keyof ProjectPrefs)[]) if (next[k] === undefined) delete next[k];
 	void saveSetting('projectPrefs', { ...settings.projectPrefs, [key]: next });
+}
+
+/** Remember projects' titles (for the Issues project menu); saves only on change. */
+export function rememberProjectTitles(list: { owner: string; number: number; title: string }[]) {
+	const next = { ...settings.projectTitles };
+	for (const p of list) next[`${p.owner}/${p.number}`] = p.title;
+	if (Object.entries(next).some(([k, t]) => settings.projectTitles[k] !== t)) void saveSetting('projectTitles', next);
 }

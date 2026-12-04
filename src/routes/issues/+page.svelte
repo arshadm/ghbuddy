@@ -1,7 +1,12 @@
 <!-- Issues (spec docs/specs/issues-and-projects.md): plan sprints from a GitHub
      Project and follow the current sprint on a board. -->
+<script lang="ts" module>
+	/** The project shown; kept while the app runs, so it opens on the default project at launch. */
+	const view = $state<{ project: string | null }>({ project: null });
+</script>
+
 <script lang="ts">
-	import { errorText, projects } from '#lib/api.js';
+	import { errorText, gh, projects } from '#lib/api.js';
 	import BoardView from '#lib/components/issues/BoardView.svelte';
 	import FilterBar from '#lib/components/issues/FilterBar.svelte';
 	import IssuePanel from '#lib/components/issues/IssuePanel.svelte';
@@ -15,11 +20,27 @@
 	import { isInvalid, planFixStale, staleClosed } from '#lib/project/plan.js';
 	import { resolve } from '#lib/project/roles.js';
 	import { localToday } from '#lib/project/sprints.js';
-	import { parseProjectKey } from '#lib/project/types.js';
+	import { parseProjectKey, projectLabels, startProject } from '#lib/project/types.js';
 	import { refresh } from '#lib/refresh.svelte.js';
-	import { saveSetting, setProjectPrefs, settings } from '#lib/settings.svelte.js';
+	import { rememberProjectTitles, saveSetting, setProjectPrefs, settings } from '#lib/settings.svelte.js';
 
-	const key = $derived(settings.lastProject && settings.projects.includes(settings.lastProject) ? settings.lastProject : (settings.projects[0] ?? null));
+	const defaultKey = $derived(startProject(settings.projects, settings.defaultProject));
+	const key = $derived(view.project && settings.projects.includes(view.project) ? view.project : defaultKey);
+	const labels = $derived(projectLabels(settings.projects, settings.projectTitles));
+
+	// Titles for the project menu: fetch them once if any shown project lacks one.
+	let titlesAsked = false;
+	$effect(() => {
+		if (!settings.loaded || titlesAsked || settings.projects.every((k) => settings.projectTitles[k])) return;
+		titlesAsked = true;
+		void (async () => {
+			try {
+				rememberProjectTitles(await projects.list(settings.owners.length ? settings.owners : await gh.owners()));
+			} catch {
+				// Labels fall back to "owner #n".
+			}
+		})();
+	});
 	const prefs = $derived(key ? (settings.projectPrefs[key] ?? {}) : {});
 	const tab = $derived(prefs.tab ?? 'sprints');
 
@@ -43,6 +64,7 @@
 			const d = await projects.load(p.owner, p.number);
 			if (loadingFor !== k) return;
 			project.data = d;
+			rememberProjectTitles([{ ...p, title: d.title }]);
 			error = '';
 			updated = new Date();
 			today = localToday();
@@ -113,14 +135,19 @@
 
 <div class="flex h-full flex-col">
 	<PageHeader title="Issues" {loading} {updated}>
-		{#if settings.projects.length > 1}
-			<select class="rounded-md border border-line bg-bg px-2 py-1 text-sm" value={key} onchange={(e) => saveSetting('lastProject', e.currentTarget.value)} aria-label="Project">
-				{#each settings.projects as k (k)}<option value={k}>{k.replace('/', ' #')}</option>{/each}
-			</select>
-		{/if}
+		{#snippet lead()}
+			{#if settings.projects.length}
+				<label class="flex min-w-0 items-center gap-1.5 text-sm">
+					<span class="icon-[lucide--square-kanban] size-4 shrink-0 text-muted"></span>
+					<select class="min-w-0 rounded-md border border-line bg-bg px-2 py-1 font-medium" value={key} onchange={(e) => (view.project = e.currentTarget.value)} aria-label="Project">
+						{#each settings.projects as k (k)}<option value={k}>{labels[k]}{k === defaultKey ? ' (default)' : ''}</option>{/each}
+					</select>
+				</label>
+			{/if}
+		{/snippet}
 		{#if data}
 			<a href={data.url} class="flex items-center gap-1 text-sm text-muted hover:text-fg" title="Open the project on GitHub">
-				{data.title}<span class="icon-[lucide--external-link] size-3.5"></span>
+				GitHub<span class="icon-[lucide--external-link] size-3.5"></span>
 			</a>
 		{/if}
 	</PageHeader>

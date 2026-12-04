@@ -3,8 +3,8 @@
 <script lang="ts">
 	import { errorText, gh, projects } from '#lib/api.js';
 	import { resolve } from '#lib/project/roles.js';
-	import { projectKey, type IterationField, type ProjectData, type ProjectSummary, type SelectField } from '#lib/project/types.js';
-	import { saveSetting, setProjectPrefs, settings } from '#lib/settings.svelte.js';
+	import { projectKey, startProject, type IterationField, type ProjectData, type ProjectSummary, type SelectField } from '#lib/project/types.js';
+	import { rememberProjectTitles, saveSetting, setProjectPrefs, settings } from '#lib/settings.svelte.js';
 
 	let list = $state<ProjectSummary[] | null>(null);
 	let error = $state('');
@@ -20,6 +20,7 @@
 		loading = true;
 		try {
 			list = await projects.list(await owners());
+			rememberProjectTitles(list);
 			error = '';
 		} catch (e) {
 			error = errorText(e);
@@ -29,6 +30,8 @@
 	}
 
 	const isOn = (key: string) => settings.projects.includes(key);
+	/** The project Issues opens on at launch. */
+	const defaultKey = $derived(startProject(settings.projects, settings.defaultProject));
 	function toggle(key: string) {
 		void saveSetting('projects', isOn(key) ? settings.projects.filter((k) => k !== key) : [...settings.projects, key]);
 	}
@@ -84,6 +87,12 @@
 							<span class="font-mono text-xs text-muted">{p.owner} #{p.number}</span>
 							<span class="ml-auto text-xs text-muted">{p.items} items</span>
 						</label>
+						{#if isOn(key)}
+							<label class="mt-0.5 ml-6 flex w-fit items-center gap-1.5 text-sm text-muted" title="Issues opens on this project when GHBuddy starts">
+								<input type="radio" name="default-project" checked={key === defaultKey} onchange={() => saveSetting('defaultProject', key)} />
+								Open by default
+							</label>
+						{/if}
 						{#if isOn(key)}
 							<details class="group/opt mt-1 ml-6 text-sm" ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && loadDetail(p)}>
 								<summary class="cursor-pointer text-muted select-none">Options</summary>
