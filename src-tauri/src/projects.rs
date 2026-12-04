@@ -1179,7 +1179,7 @@ mod tests {
         let todo = opts.iter().find(|o| o.name == "Todo").unwrap().id.clone();
         let current = its.iter().find(|i| i.title == "Sprint 2").unwrap().id.clone();
         // The last top-level issue (a bug), so moving it to the top is a real change.
-        let item = p.items.iter().rev().find(|i| i.issue.parent.is_none()).unwrap();
+        let item = p.items.iter().find(|i| i.issue.title == "Bug: off-by-one in range scan").unwrap();
         let before_sprint = item.values.get(&sprint_id).cloned();
         let before_status = item.values.get(&status_id).cloned();
         let idx = p.items.iter().position(|i| i.id == item.id).unwrap();
@@ -1255,6 +1255,7 @@ mod tests {
         let bug = by_title(&p, "Bug: panic on empty input");
         let wal = by_title(&p, "Feature A1: write-ahead log");
         let wal_subs = subs(&p, &wal);
+        let compaction_subs = subs(&p, &compaction);
         assert_eq!(wal_subs.len(), 3);
         assert_eq!(parent(&p, &bug), None);
 
@@ -1268,7 +1269,10 @@ mod tests {
         assert!(r.iter().all(|x| x.ok), "{r:?}");
         let q = load(&gh, "arshadm", 1).await.unwrap();
         assert_eq!(parent(&q, &bug), Some(compaction.clone()));
-        assert_eq!(subs(&q, &compaction), [bug.clone(), policy.clone()]);
+        // Other sub-issues may exist (e.g. from live_sandbox_create): check the order around ours.
+        let cs = subs(&q, &compaction);
+        let at = |id: &str| cs.iter().position(|x| x == id).unwrap();
+        assert_eq!(at(&bug) + 1, at(&policy), "{cs:?}");
         assert_eq!(subs(&q, &wal), [wal_subs[0].clone(), wal_subs[2].clone(), wal_subs[1].clone()]);
 
         // Undo: top level again; the task back last.
@@ -1279,7 +1283,7 @@ mod tests {
         assert!(r.iter().all(|x| x.ok), "{r:?}");
         let z = load(&gh, "arshadm", 1).await.unwrap();
         assert_eq!(parent(&z, &bug), None);
-        assert_eq!(subs(&z, &compaction), std::slice::from_ref(&policy));
+        assert_eq!(subs(&z, &compaction), compaction_subs);
         assert_eq!(subs(&z, &wal), wal_subs);
         println!("ok: re-parented, placed, reordered, and restored");
     }
@@ -1356,9 +1360,17 @@ mod tests {
         let sub = issue_create_with(&gh, p.id.clone(), repo_id, "GHBuddy live create (sub)".into(), Some(task), Some(parent.issue.id.clone())).await.unwrap();
         assert_eq!(sub.issue.parent.as_ref().map(|x| x.id.as_str()), Some(parent.issue.id.as_str()));
 
-        let q = load(&gh, "arshadm", 1).await.unwrap();
-        for it in [&top, &sub] {
-            assert_eq!(q.items.iter().filter(|i| i.issue.id == it.issue.id).count(), 1, "{} in the project once", it.issue.title);
+        // GitHub's item listing can lag a few seconds behind a new item: wait for it,
+        // and never see it twice.
+        for attempt in 0.. {
+            let q = load(&gh, "arshadm", 1).await.unwrap();
+            let counts = [&top, &sub].map(|it| q.items.iter().filter(|i| i.issue.id == it.issue.id).count());
+            assert!(counts.iter().all(|&n| n <= 1), "duplicated in the project: {counts:?}");
+            if counts == [1, 1] {
+                break;
+            }
+            assert!(attempt < 15, "not listed in the project after 15s: {counts:?}");
+            std::thread::sleep(std::time::Duration::from_secs(1));
         }
         let r = apply(&gh, &p.id, &[Op::Close { issue_id: top.issue.id.clone(), reason: "NOT_PLANNED".into() }, Op::Close { issue_id: sub.issue.id.clone(), reason: "NOT_PLANNED".into() }]).await.unwrap();
         assert!(r.iter().all(|x| x.ok), "{r:?}");
