@@ -1,0 +1,89 @@
+// The project data from `project_load` (src-tauri/src/projects.rs), and the
+// view models built from it. Spec: docs/specs/issues-and-projects.md.
+
+export type Iteration = { id: string; title: string; startDate: string; duration: number; completed: boolean };
+export type SelectOption = { id: string; name: string; color: string };
+
+export type IterationField = { kind: 'iteration'; id: string; name: string; duration: number; startDay: number; iterations: Iteration[] };
+export type SelectField = { kind: 'singleSelect'; id: string; name: string; options: SelectOption[] };
+export type Field = IterationField | SelectField;
+
+export type IssueType = { id: string | null; name: string; color: string };
+export type Label = { id: string; name: string; color: string };
+export type User = { login: string; avatarUrl: string };
+export type ParentRef = { id: string; number: number; title: string; url: string; state: string; repo: string; issueType: IssueType | null };
+export type PrRef = { number: number; url: string; state: 'OPEN' | 'CLOSED' | 'MERGED'; isDraft: boolean; repo: string };
+
+export type Issue = {
+	id: string;
+	number: number;
+	title: string;
+	url: string;
+	state: 'OPEN' | 'CLOSED';
+	stateReason: string | null;
+	updatedAt: string;
+	repo: string;
+	repoId: string;
+	issueType: IssueType | null;
+	labels: Label[];
+	assignees: User[];
+	parent: ParentRef | null;
+	/** Sub-issue ids in GitHub's order (some may be outside the project). */
+	subIssues: string[];
+	subTotal: number;
+	subCompleted: number;
+	pullRequests: PrRef[];
+};
+
+export type Item = {
+	/** The project item id. */
+	id: string;
+	/** Field id → iteration id or option id. */
+	values: Record<string, string>;
+	issue: Issue;
+};
+
+export type ProjectData = {
+	id: string;
+	owner: string;
+	number: number;
+	title: string;
+	url: string;
+	fields: Field[];
+	/** Issue items in project order. */
+	items: Item[];
+	pullRequests: number;
+	drafts: number;
+	hidden: number;
+};
+
+export type ProjectSummary = { owner: string; number: number; id: string; title: string; url: string; items: number };
+
+/** Status option ids by role (spec §2.3). */
+export type Roles = { backlog: string | null; todo: string | null; done: string | null };
+
+/** Per-project options and view state (settings `projectPrefs`, spec §5). */
+export type ProjectPrefs = {
+	sprintFieldId?: string;
+	statusFieldId?: string;
+	roles?: Partial<Roles>;
+	epicType?: string;
+	priorityPrefix?: string;
+	defaultRepo?: string;
+	tab?: 'sprints' | 'board';
+	boardSprint?: string | null;
+	swimlanes?: 'none' | 'epic';
+	/** Collapsed rows ("row:<issueId>@<section>") and board lanes ("lane:<issueId>"). */
+	collapsed?: string[];
+	/** Sprints view sections opened or closed by the user ("sprint:<id>", "backlog"); others use the default. */
+	sectionOpen?: Record<string, boolean>;
+	/** Sprints view: list closed issues in the backlog too. */
+	showClosed?: boolean;
+};
+
+/** "owner/number": how settings name a project. */
+export const projectKey = (p: { owner: string; number: number }) => `${p.owner}/${p.number}`;
+export function parseProjectKey(key: string): { owner: string; number: number } | null {
+	const m = /^([A-Za-z0-9-]+)\/(\d+)$/.exec(key);
+	return m ? { owner: m[1], number: Number(m[2]) } : null;
+}

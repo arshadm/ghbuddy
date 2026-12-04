@@ -55,6 +55,7 @@
 
 	const nav = [
 		{ href: '/', label: 'Inbox', icon: 'icon-[lucide--inbox]' },
+		{ href: '/issues', label: 'Issues', icon: 'icon-[lucide--square-kanban]' },
 		{ href: '/actions', label: 'Actions', icon: 'icon-[lucide--play-circle]' },
 		{ href: '/settings', label: 'Settings', icon: 'icon-[lucide--settings]' },
 	];

@@ -1,5 +1,6 @@
 // App settings, kept in settings.json through tauri-plugin-store.
 import { LazyStore } from '@tauri-apps/plugin-store';
+import type { ProjectPrefs } from './project/types';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -32,9 +33,17 @@ type Settings = {
 	prOrder: Record<string, string[]>;
 	/** Repos last opened on the Actions page, most recent first. */
 	recentRepos: string[];
+	/** Projects shown in Issues ("owner/number"), in switcher order. */
+	projects: string[];
+	/** The project the Issues page showed last. */
+	lastProject: string | null;
+	/** Per-project options and view state, by "owner/number". */
+	projectPrefs: Record<string, ProjectPrefs>;
+	/** Issues: the detail panel's width (px). */
+	issuePanelWidth: number;
 };
 
-const defaults: Settings = { ghPath: '', claudePath: '', claudeModel: '', theme: 'system', owners: [], navCollapsed: false, sidePanel: true, checksOpen: true, showReviewed: false, fileNavWidth: 272, splitRatio: 0.5, reviewDialogSize: null, diffMode: 'split', prOrder: {}, inProgress: [], recentRepos: [] };
+const defaults: Settings = { ghPath: '', claudePath: '', claudeModel: '', theme: 'system', owners: [], navCollapsed: false, sidePanel: true, checksOpen: true, showReviewed: false, fileNavWidth: 272, splitRatio: 0.5, reviewDialogSize: null, diffMode: 'split', prOrder: {}, inProgress: [], recentRepos: [], projects: [], lastProject: null, projectPrefs: {}, issuePanelWidth: 420 };
 
 const store = new LazyStore('settings.json');
 
@@ -64,4 +73,11 @@ export function monitored(nameWithOwner: string): boolean {
 	if (settings.owners.length === 0) return true;
 	const owner = nameWithOwner.split('/')[0].toLowerCase();
 	return settings.owners.some((o) => o.toLowerCase() === owner);
+}
+
+/** Change some of a project's prefs (`undefined` values remove a pref). */
+export function setProjectPrefs(key: string, patch: Partial<ProjectPrefs>) {
+	const next: ProjectPrefs = { ...settings.projectPrefs[key], ...patch };
+	for (const k of Object.keys(next) as (keyof ProjectPrefs)[]) if (next[k] === undefined) delete next[k];
+	void saveSetting('projectPrefs', { ...settings.projectPrefs, [key]: next });
 }

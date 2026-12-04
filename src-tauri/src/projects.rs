@@ -669,7 +669,8 @@ mod tests {
         assert_eq!(items[0].issue.pull_requests[0].state, "MERGED");
     }
 
-    /// Live check against GitHub (needs `gh auth`): `cargo test live_teenygrad -- --ignored --nocapture`.
+    /// Live check against GitHub (needs `gh auth`): `cargo test live_teenygrad -- --ignored --nocapture`
+    /// (with `GHBUDDY_DUMP=<file>` to save the loaded ProjectData as JSON).
     #[tokio::test]
     #[ignore]
     async fn live_teenygrad() {
@@ -681,6 +682,10 @@ mod tests {
         let status = p.fields.iter().find_map(|f| match f { Field::SingleSelect { id, name, options } if name == "Status" => Some((id, options)), _ => None }).unwrap();
         let name_of = |opt: Option<&String>| opt.and_then(|o| status.1.iter().find(|s| &s.id == o)).map_or("-", |s| s.name.as_str());
         let sprint_of = |it: Option<&String>| it.and_then(|i| sprint.1.iter().find(|s| &s.id == i)).map_or("-", |s| s.title.as_str());
+        // GHBUDDY_DUMP=<file>: also save the ProjectData the frontend gets (for UI checks).
+        if let Ok(path) = std::env::var("GHBUDDY_DUMP") {
+            std::fs::write(path, serde_json::to_string(&p).unwrap()).unwrap();
+        }
         println!("{} #{}: {} issue items (PRs {}, drafts {}, hidden {})", p.title, p.number, p.items.len(), p.pull_requests, p.drafts, p.hidden);
         for i in p.items.iter().take(12) {
             println!(

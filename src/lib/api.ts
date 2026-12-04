@@ -1,6 +1,7 @@
 // Typed wrappers over the Rust commands (src-tauri/src/github.rs, claude.rs).
 // GitHub's JSON is passed through as-is: these types name the fields the UI reads.
 import { Channel, invoke } from '@tauri-apps/api/core';
+import type { ProjectData, ProjectSummary } from './project/types';
 
 export type Viewer = { login: string; name: string | null; avatarUrl: string };
 export type Actor = { login: string; avatarUrl?: string } | null;
@@ -206,4 +207,11 @@ export const notes = {
 	save: (r: Repo, number: number, text: string) => invoke<void>('note_save', { owner: r.owner, repo: r.name, number, text }),
 	location: () => invoke<NotesLocation>('notes_location'),
 	setLocation: (dir: string | null) => invoke<NotesLocation>('notes_set_location', { dir }),
+};
+
+export const projects = {
+	/** Open projects of these owners (orgs or users). */
+	list: (owners: string[]) => invoke<ProjectSummary[]>('projects_list', { owners }),
+	/** One project's fields and issue items. */
+	load: (owner: string, number: number) => invoke<ProjectData>('project_load', { owner, number }),
 };

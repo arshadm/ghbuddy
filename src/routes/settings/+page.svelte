@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ProjectSettings from '#lib/components/issues/ProjectSettings.svelte';
 	import { claude, errorText, gh, notes, type NotesLocation } from '#lib/api.js';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { checkAuth, session } from '#lib/session.svelte.js';
@@ -123,6 +124,12 @@
 			{/if}
 		</form>
 		{#if ownerError}<p class="mt-1 text-sm text-bad">{ownerError}</p>{/if}
+	</section>
+
+	<section>
+		<h2 class="mb-2 font-semibold">Projects</h2>
+		<p class="mb-2 text-sm text-muted">The GitHub Projects the Issues page plans with: tick a project to show it there.</p>
+		<ProjectSettings />
 	</section>
 
 	<section>

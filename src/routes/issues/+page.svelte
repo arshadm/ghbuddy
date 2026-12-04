@@ -1,0 +1,123 @@
+<!-- Issues (spec docs/specs/issues-and-projects.md): plan sprints from a GitHub
+     Project and follow the current sprint on a board. -->
+<script lang="ts">
+	import { errorText, projects } from '#lib/api.js';
+	import BoardView from '#lib/components/issues/BoardView.svelte';
+	import SprintsView from '#lib/components/issues/SprintsView.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { resolve } from '#lib/project/roles.js';
+	import { localToday } from '#lib/project/sprints.js';
+	import { parseProjectKey, type ProjectData } from '#lib/project/types.js';
+	import { refresh } from '#lib/refresh.svelte.js';
+	import { saveSetting, setProjectPrefs, settings } from '#lib/settings.svelte.js';
+
+	const key = $derived(settings.lastProject && settings.projects.includes(settings.lastProject) ? settings.lastProject : (settings.projects[0] ?? null));
+	const prefs = $derived(key ? (settings.projectPrefs[key] ?? {}) : {});
+	const tab = $derived(prefs.tab ?? 'sprints');
+
+	// Large and replaced whole on load: raw state.
+	let data = $state.raw<ProjectData | null>(null);
+	let loading = $state(false);
+	let error = $state('');
+	let updated = $state<Date | null>(null);
+	let today = $state(localToday());
+	let selected = $state<string | null>(null);
+	/** The project a load is for: a late answer for another project is dropped. */
+	let loadingFor = '';
+
+	async function load(k: string) {
+		const p = parseProjectKey(k);
+		if (!p) return;
+		loadingFor = k;
+		loading = true;
+		try {
+			const d = await projects.load(p.owner, p.number);
+			if (loadingFor !== k) return;
+			data = d;
+			error = '';
+			updated = new Date();
+			today = localToday();
+			if (selected && !d.items.some((i) => i.issue.id === selected)) selected = null;
+		} catch (e) {
+			if (loadingFor === k) error = errorText(e);
+		} finally {
+			if (loadingFor === k) loading = false;
+		}
+	}
+
+	$effect(() => {
+		void refresh.tick;
+		if (!settings.loaded || !key) return;
+		void load(key);
+	});
+
+	// Switching project: drop the old data straight away.
+	let shownKey = $state<string | null>(null);
+	$effect(() => {
+		if (key !== shownKey) {
+			shownKey = key;
+			data = null;
+			selected = null;
+			error = '';
+		}
+	});
+
+	const r = $derived(data ? resolve(data, prefs) : null);
+	const setTab = (t: 'sprints' | 'board') => key && setProjectPrefs(key, { tab: t });
+</script>
+
+<div class="flex h-full flex-col">
+	<PageHeader title="Issues" {loading} {updated}>
+		{#if settings.projects.length > 1}
+			<select class="rounded-md border border-line bg-bg px-2 py-1 text-sm" value={key} onchange={(e) => saveSetting('lastProject', e.currentTarget.value)} aria-label="Project">
+				{#each settings.projects as k (k)}<option value={k}>{k.replace('/', ' #')}</option>{/each}
+			</select>
+		{/if}
+		{#if data}
+			<a href={data.url} class="flex items-center gap-1 text-sm text-muted hover:text-fg" title="Open the project on GitHub">
+				{data.title}<span class="icon-[lucide--external-link] size-3.5"></span>
+			</a>
+		{/if}
+	</PageHeader>
+
+	{#if !settings.loaded}
+		<!-- settings loading -->
+	{:else if !key}
+		<div class="m-auto max-w-md p-6 text-center">
+			<span class="icon-[lucide--square-kanban] size-10 text-muted"></span>
+			<p class="mt-3 font-medium">No projects to plan with yet</p>
+			<p class="mt-1 text-sm text-muted">Pick the GitHub Projects to show here in Settings → Projects.</p>
+			<a href="/settings" class="mt-4 inline-block rounded-md bg-accent px-3 py-1.5 text-sm text-white">Open Settings</a>
+		</div>
+	{:else}
+		<div class="flex items-center gap-1 border-b border-line px-6 text-sm">
+			{#each [['sprints', 'Sprints'], ['board', 'Board']] as [t, label] (t)}
+				<button
+					class="-mb-px border-b-2 px-3 py-2 {tab === t ? 'border-accent font-medium' : 'border-transparent text-muted hover:text-fg'}"
+					onclick={() => setTab(t as 'sprints' | 'board')}
+				>
+					{label}
+				</button>
+			{/each}
+			{#if tab === 'sprints'}
+				<label class="ml-auto flex items-center gap-1.5 text-xs text-muted">
+					<input type="checkbox" checked={prefs.showClosed ?? false} onchange={() => setProjectPrefs(key, { showClosed: !prefs.showClosed || undefined })} />
+					Show closed in backlog
+				</label>
+			{/if}
+		</div>
+
+		{#if error}
+			<p class="m-6 rounded-md border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad">{error}</p>
+		{/if}
+		{#if data && r}
+			{#if tab === 'sprints'}
+				<SprintsView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} />
+			{:else}
+				<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} />
+			{/if}
+		{:else if loading}
+			<p class="m-6 text-sm text-muted">Loading {key.replace('/', ' #')}…</p>
+		{/if}
+	{/if}
+</div>
