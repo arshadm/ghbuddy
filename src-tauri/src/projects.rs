@@ -984,4 +984,49 @@ mod tests {
         assert_eq!(o.items.iter().find(|i| i.issue.id == issue_id).unwrap().issue.state, "OPEN");
         println!("ok: moved, verified, undone; partial failure reported per op; closed and reopened");
     }
+
+    /// Live sub-issue writes on the sandbox: re-parent, place, reorder, then put it all back.
+    /// `cargo test live_sandbox_subissues -- --ignored --nocapture`.
+    #[tokio::test]
+    #[ignore]
+    async fn live_sandbox_subissues() {
+        let gh = GitHub::default();
+        let p = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(p.title, "GHBuddy test", "only ever write to the sandbox");
+        let by_title = |p: &ProjectData, t: &str| p.items.iter().find(|i| i.issue.title == t).unwrap().issue.id.clone();
+        let subs = |p: &ProjectData, id: &str| p.items.iter().find(|i| i.issue.id == id).unwrap().issue.sub_issues.clone();
+        let parent = |p: &ProjectData, id: &str| p.items.iter().find(|i| i.issue.id == id).unwrap().issue.parent.as_ref().map(|x| x.id.clone());
+        let compaction = by_title(&p, "Feature A2: compaction");
+        let policy = by_title(&p, "Task: size-tiered policy");
+        let bug = by_title(&p, "Bug: panic on empty input");
+        let wal = by_title(&p, "Feature A1: write-ahead log");
+        let wal_subs = subs(&p, &wal);
+        assert_eq!(wal_subs.len(), 3);
+        assert_eq!(parent(&p, &bug), None);
+
+        // The bug becomes a sub-issue of "compaction", placed before its task.
+        let r = apply(&gh, &p.id, &[
+            Op::SetParent { parent_id: compaction.clone(), child_id: bug.clone() },
+            Op::ReorderSub { parent_id: compaction.clone(), child_id: bug.clone(), after_id: None, before_id: Some(policy.clone()) },
+            // And within "write-ahead log": move the last task after the first.
+            Op::ReorderSub { parent_id: wal.clone(), child_id: wal_subs[2].clone(), after_id: Some(wal_subs[0].clone()), before_id: None },
+        ]).await.unwrap();
+        assert!(r.iter().all(|x| x.ok), "{r:?}");
+        let q = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(parent(&q, &bug), Some(compaction.clone()));
+        assert_eq!(subs(&q, &compaction), [bug.clone(), policy.clone()]);
+        assert_eq!(subs(&q, &wal), [wal_subs[0].clone(), wal_subs[2].clone(), wal_subs[1].clone()]);
+
+        // Undo: top level again; the task back last.
+        let r = apply(&gh, &p.id, &[
+            Op::RemoveParent { parent_id: compaction.clone(), child_id: bug.clone() },
+            Op::ReorderSub { parent_id: wal.clone(), child_id: wal_subs[2].clone(), after_id: Some(wal_subs[1].clone()), before_id: None },
+        ]).await.unwrap();
+        assert!(r.iter().all(|x| x.ok), "{r:?}");
+        let z = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(parent(&z, &bug), None);
+        assert_eq!(subs(&z, &compaction), std::slice::from_ref(&policy));
+        assert_eq!(subs(&z, &wal), wal_subs);
+        println!("ok: re-parented, placed, reordered, and restored");
+    }
 }

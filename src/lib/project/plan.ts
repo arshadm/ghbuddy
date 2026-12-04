@@ -2,7 +2,7 @@
 // applies a plan optimistically, sends it, and keeps it for Undo.
 import type { Resolved } from './roles';
 import { sectionOf, type SectionKey } from './tree';
-import type { Item, Op, ProjectData, Step } from './types';
+import { undoOps, type Item, type Op, type ProjectData, type Step } from './types';
 
 export type Plan = { steps: Step[]; summary: string };
 export type Invalid = { invalid: string };
@@ -107,10 +107,13 @@ export function planSectionMove(ctx: Ctx, issueId: string, to: SectionKey, opts:
 
 /** A plan that undoes `plan` (its steps reversed, each op swapped with its undo). */
 export function inverse(plan: Plan): Plan {
-	return { steps: [...plan.steps].reverse().map((s) => ({ op: s.undo, undo: s.op })), summary: `Undid: ${plan.summary}` };
+	// Each undo op becomes a step; its own undo (only used to roll back a failed
+	// undo) re-applies the original op.
+	const steps = [...plan.steps].reverse().flatMap((s) => undoOps(s).map((u) => ({ op: u, undo: s.op })));
+	return { steps, summary: `Undid: ${plan.summary}` };
 }
 
-export const isInvalid = (p: Plan | Invalid): p is Invalid => 'invalid' in p;
+export const isInvalid = <T,>(p: T | Invalid): p is Invalid => typeof p === 'object' && p !== null && !Array.isArray(p) && 'invalid' in p;
 
 // ---- Board and issue state (spec §6.4, §6.6).
 
@@ -204,4 +207,130 @@ export function planFixStale(ctx: Ctx): Plan | Invalid {
 	if (!items.length) return { invalid: 'Nothing to fix.' };
 	const steps = items.map((i) => statusStep(ctx, i, ctx.r.roles.done!)!).filter(Boolean);
 	return { steps, summary: `Set ${steps.length} closed issue${steps.length === 1 ? '' : 's'} to ${optionName(ctx, ctx.r.roles.done)}` };
+}
+
+// ---- Re-parenting (spec §6.7).
+
+/** Where a sub-issue goes among its new siblings. */
+export type SubPlace = { afterId: string } | { beforeId: string } | null;
+
+const byIssueId = (ctx: Ctx) => new Map(ctx.data.items.map((i) => [i.issue.id, i]));
+
+/** Whether `id` is `rootId` or one of its descendants (in the project). */
+export function isSelfOrDescendant(ctx: Ctx, rootId: string, id: string): boolean {
+	const idx = byIssueId(ctx);
+	const seen = new Set<string>();
+	const walk = (cur: string): boolean => {
+		if (cur === id) return true;
+		if (seen.has(cur)) return false;
+		seen.add(cur);
+		return (idx.get(cur)?.issue.subIssues ?? []).some(walk);
+	};
+	return walk(rootId);
+}
+
+/** The reorderSub op that puts `childId` back where it is now among `parentId`'s sub-issues. */
+function restorePlace(ctx: Ctx, parentId: string, childId: string): Op | null {
+	const parent = byIssueId(ctx).get(parentId)?.issue;
+	if (!parent) return null;
+	const subs = parent.subIssues;
+	const i = subs.indexOf(childId);
+	if (i < 0) return null;
+	if (i > 0) return { op: 'reorderSub', parentId, childId, afterId: subs[i - 1], beforeId: null };
+	if (subs.length > 1) return { op: 'reorderSub', parentId, childId, afterId: null, beforeId: subs[1] };
+	return null;
+}
+
+const placeOp = (parentId: string, childId: string, place: SubPlace): Op | null =>
+	place ? { op: 'reorderSub', parentId, childId, afterId: 'afterId' in place ? place.afterId : null, beforeId: 'beforeId' in place ? place.beforeId : null } : null;
+
+/** Steps that give `childId` the parent `newParentId` (null = top level), placed among its siblings. */
+export function reparentSteps(ctx: Ctx, childId: string, newParentId: string | null, place: SubPlace): Step[] | Invalid {
+	const idx = byIssueId(ctx);
+	const child = idx.get(childId);
+	if (!child) return { invalid: 'This issue is not in the project.' };
+	const oldParentId = child.issue.parent?.id ?? null;
+	if (newParentId) {
+		if (isSelfOrDescendant(ctx, childId, newParentId)) return { invalid: newParentId === childId ? 'An issue can’t be its own sub-issue.' : 'Can’t move an issue under its own sub-issue.' };
+		const parent = idx.get(newParentId);
+		if (parent?.issue.state === 'CLOSED') return { invalid: `#${parent.issue.number} is closed.` };
+	}
+	const steps: Step[] = [];
+	const back = oldParentId ? restorePlace(ctx, oldParentId, childId) : null;
+	if (newParentId === oldParentId) {
+		// Same parent: only the order changes.
+		if (!newParentId) return [];
+		const op = placeOp(newParentId, childId, place);
+		if (!op) return [];
+		// Placing it where it already is does nothing.
+		const subs = idx.get(newParentId)?.issue.subIssues ?? [];
+		const i = subs.indexOf(childId);
+		if (place && 'afterId' in place && subs[i - 1] === place.afterId) return [];
+		if (place && 'beforeId' in place && subs[i + 1] === place.beforeId) return [];
+		if (place && ('afterId' in place ? place.afterId : place.beforeId) === childId) return [];
+		return back ? [{ op, undo: back }] : [];
+	}
+	const undoParent: Op = oldParentId ? { op: 'setParent', parentId: oldParentId, childId } : { op: 'removeParent', parentId: newParentId!, childId };
+	if (newParentId) {
+		steps.push({ op: { op: 'setParent', parentId: newParentId, childId }, undo: undoParent, undoAlso: back ? [back] : undefined });
+		const p = placeOp(newParentId, childId, place);
+		// Its undo is covered by the parent step's undo (it leaves this parent).
+		if (p) steps.push({ op: p, undo: { op: 'reorderSub', parentId: newParentId, childId, afterId: null, beforeId: null } });
+	} else {
+		steps.push({ op: { op: 'removeParent', parentId: oldParentId!, childId }, undo: { op: 'setParent', parentId: oldParentId!, childId }, undoAlso: back ? [back] : undefined });
+	}
+	return steps;
+}
+
+export type DropTarget =
+	| { kind: 'onto'; rowIssueId: string; section: SectionKey }
+	/** Before/after a row: the dragged issue becomes its sibling (takes the row's parent). */
+	| { kind: 'sibling'; rowIssueId: string; parentId: string | null; zone: 'before' | 'after'; section: SectionKey; afterItemId?: string | null }
+	| { kind: 'header'; section: SectionKey; afterItemId?: string | null };
+
+const num = (ctx: Ctx, id: string | null) => (id ? (byIssueId(ctx).get(id)?.issue.number ?? '?') : null);
+
+/** Plan a drop in the Sprints view (spec §6.7): re-parenting plus any section move. */
+export function planDrop(ctx: Ctx, dragId: string, target: DropTarget, onlyParent = false): Plan | Invalid {
+	const drag = ctx.data.items.find((i) => i.issue.id === dragId);
+	if (!drag) return { invalid: 'This issue is not in the project.' };
+	if (target.kind === 'header') return planSectionMove(ctx, dragId, target.section, { onlyParent, afterItemId: target.afterItemId });
+
+	const newParent = target.kind === 'onto' ? target.rowIssueId : target.parentId;
+	if (target.rowIssueId === dragId) return { invalid: 'Already here.' };
+	const place: SubPlace = target.kind === 'sibling' && newParent ? (target.zone === 'before' ? { beforeId: target.rowIssueId } : { afterId: target.rowIssueId }) : null;
+	const parentSteps = reparentSteps(ctx, dragId, newParent, place);
+	if (isInvalid(parentSteps)) return parentSteps;
+
+	// The section move (if any); top-level placement uses the project order.
+	const afterItemId = target.kind === 'sibling' && !newParent ? target.afterItemId : undefined;
+	const move = planSectionMove(ctx, dragId, target.section, { onlyParent, afterItemId });
+	// planSectionMove skips positions for issues that have a parent now; made top level, place it.
+	let moveSteps = isInvalid(move) ? [] : move.steps;
+	if (!newParent && drag.issue.parent && afterItemId !== undefined) {
+		const idx = ctx.data.items.indexOf(drag);
+		const before = idx > 0 ? ctx.data.items[idx - 1].id : null;
+		if (before !== afterItemId && afterItemId !== drag.id)
+			moveSteps = [...moveSteps, { op: { op: 'position', itemId: drag.id, afterId: afterItemId }, undo: { op: 'position', itemId: drag.id, afterId: before } }];
+	}
+	if (isInvalid(move) && move.invalid !== 'Already here.' && move.invalid !== 'Nothing to change.') return move;
+	const steps = [...parentSteps, ...moveSteps];
+	if (!steps.length) return { invalid: 'Already here.' };
+
+	const n = drag.issue.number;
+	const parentChanged = newParent !== (drag.issue.parent?.id ?? null);
+	let summary: string;
+	if (parentChanged) summary = newParent ? `Made #${n} a sub-issue of #${num(ctx, newParent)}` : `Made #${n} top level`;
+	else summary = isInvalid(move) || !move.steps.some((s) => s.op.op !== 'position') ? `Moved #${n}` : move.summary;
+	if (parentChanged && !isInvalid(move) && move.steps.some((s) => s.op.op !== 'position')) summary += ` · ${move.summary.replace(/^Moved #\d+/, 'moved').replace(/^moved and/, 'moved with')}`;
+	return { steps, summary };
+}
+
+/** "Make top level" (menu / detail panel). */
+export function planMakeTopLevel(ctx: Ctx, issueId: string): Plan | Invalid {
+	const item = ctx.data.items.find((i) => i.issue.id === issueId);
+	if (!item?.issue.parent) return { invalid: 'It is already top level.' };
+	const steps = reparentSteps(ctx, issueId, null, null);
+	if (isInvalid(steps)) return steps;
+	return { steps, summary: `Made #${item.issue.number} top level` };
 }

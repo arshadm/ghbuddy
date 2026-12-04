@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyOps } from './apply';
 import { issue, item, link, SPRINT, STATUS } from './fixtures';
-import { inverse, isInvalid, planBoardMove, planFixStale, planSectionMove, planState, staleClosed, type Ctx, type Plan } from './plan';
+import { inverse, isInvalid, planBoardMove, planDrop, planFixStale, planMakeTopLevel, planSectionMove, planState, staleClosed, type Ctx, type Plan } from './plan';
 import { resolve } from './roles';
 import type { Item, ProjectData } from './types';
 
@@ -197,5 +197,76 @@ describe('planState and stale statuses (spec §6.4, §6.6)', () => {
 			{ op: 'setStatus', itemId: 'PVTI_D', fieldId: STATUS, optionId: 'Done' },
 		]);
 		expect(p.steps[1].undo).toEqual({ op: 'clearField', itemId: 'PVTI_D', fieldId: STATUS });
+	});
+});
+
+describe('re-parenting (spec §6.7)', () => {
+	// E › [F › [T1, T2, T3], G]; X top level; C closed; all in the backlog.
+	function tree() {
+		const e = issue('E'), f = issue('F'), g = issue('G'), t1 = issue('T1'), t2 = issue('T2'), t3 = issue('T3'), x = issue('X'), cl = issue('C', { state: 'CLOSED' });
+		link(e, f, g);
+		link(f, t1, t2, t3);
+		return ctx([item(e), item(f), item(t1), item(t2), item(t3), item(g), item(x), item(cl), item(issue('S'), 's1', 'Todo')]);
+	}
+	const get = (d: ProjectData, id: string) => d.items.find((i) => i.issue.id === id)!.issue;
+	const shape = (d: ProjectData) => d.items.map((i) => `${i.issue.id}<${i.issue.parent?.id ?? ''}[${i.issue.subIssues.join(',')}]@${i.values[SPRINT] ?? ''}`).join(' ');
+
+	it('onto a row: becomes its last sub-issue; undo restores parent and place', () => {
+		const c = tree();
+		const p = ok(planDrop(c, 'T2', { kind: 'onto', rowIssueId: 'G', section: 'backlog' }));
+		expect(p.steps.map((s) => s.op.op)).toEqual(['setParent']);
+		const d = after(c, p);
+		expect(get(d, 'T2').parent?.id).toBe('G');
+		expect(get(d, 'F').subIssues).toEqual(['T1', 'T3']);
+		expect(shape(applyOps(d, ops(inverse(p))))).toBe(shape(c.data));
+		expect(p.summary).toMatch(/^Made #\d+ a sub-issue of #\d+$/);
+	});
+	it('between rows under another parent: re-parents and places', () => {
+		const c = tree();
+		const p = ok(planDrop(c, 'X', { kind: 'sibling', rowIssueId: 'T2', parentId: 'F', zone: 'before', section: 'backlog' }));
+		expect(p.steps.map((s) => s.op)).toEqual([
+			{ op: 'setParent', parentId: 'F', childId: 'X' },
+			{ op: 'reorderSub', parentId: 'F', childId: 'X', afterId: null, beforeId: 'T2' },
+		]);
+		expect(get(after(c, p), 'F').subIssues).toEqual(['T1', 'X', 'T2', 'T3']);
+		expect(shape(applyOps(after(c, p), ops(inverse(p))))).toBe(shape(c.data));
+	});
+	it('between siblings under the same parent: only reorders', () => {
+		const c = tree();
+		const p = ok(planDrop(c, 'T3', { kind: 'sibling', rowIssueId: 'T1', parentId: 'F', zone: 'after', section: 'backlog' }));
+		expect(p.steps.map((s) => s.op)).toEqual([{ op: 'reorderSub', parentId: 'F', childId: 'T3', afterId: 'T1', beforeId: null }]);
+		expect(get(after(c, p), 'F').subIssues).toEqual(['T1', 'T3', 'T2']);
+		expect(get(applyOps(after(c, p), ops(inverse(p))), 'F').subIssues).toEqual(['T1', 'T2', 'T3']);
+		// Where it already is: nothing.
+		expect(isInvalid(planDrop(c, 'T2', { kind: 'sibling', rowIssueId: 'T1', parentId: 'F', zone: 'after', section: 'backlog' }))).toBe(true);
+	});
+	it('between top-level rows: removes the parent and positions it', () => {
+		const c = tree();
+		const p = ok(planDrop(c, 'T1', { kind: 'sibling', rowIssueId: 'X', parentId: null, zone: 'after', section: 'backlog', afterItemId: 'PVTI_X' }));
+		expect(p.steps.map((s) => s.op.op)).toEqual(['removeParent', 'position']);
+		const d = after(c, p);
+		expect(get(d, 'T1').parent).toBeNull();
+		expect(shape(applyOps(d, ops(inverse(p)))).replace(/ /g, '')).toBe(shape(c.data).replace(/ /g, ''));
+	});
+	it('refuses cycles and closed parents', () => {
+		const c = tree();
+		expect(planDrop(c, 'E', { kind: 'onto', rowIssueId: 'T1', section: 'backlog' })).toEqual({ invalid: 'Can’t move an issue under its own sub-issue.' });
+		expect(planDrop(c, 'F', { kind: 'sibling', rowIssueId: 'T1', parentId: 'F', zone: 'before', section: 'backlog' })).toEqual({ invalid: 'An issue can’t be its own sub-issue.' });
+		expect(planDrop(c, 'X', { kind: 'onto', rowIssueId: 'C', section: 'backlog' })).toMatchObject({ invalid: expect.stringMatching(/is closed/) });
+		expect(isInvalid(planDrop(c, 'X', { kind: 'onto', rowIssueId: 'X', section: 'backlog' }))).toBe(true);
+	});
+	it('onto a row in another section: re-parents and moves there (with open sub-issues)', () => {
+		const c = tree();
+		const p = ok(planDrop(c, 'F', { kind: 'onto', rowIssueId: 'S', section: 'sprint:s1' }));
+		const d = after(c, p);
+		expect(get(d, 'F').parent?.id).toBe('S');
+		expect(['F', 'T1', 'T2', 'T3'].map((id) => d.items.find((i) => i.issue.id === id)!.values[SPRINT])).toEqual(['s1', 's1', 's1', 's1']);
+		expect(p.summary).toMatch(/a sub-issue of #\d+ · moved with 3 sub-issues to Sprint 1$/);
+		expect(shape(applyOps(d, ops(inverse(p))))).toBe(shape(c.data));
+	});
+	it('make top level', () => {
+		const c = tree();
+		expect(ok(planMakeTopLevel(c, 'G')).steps.map((s) => s.op)).toEqual([{ op: 'removeParent', parentId: 'E', childId: 'G' }]);
+		expect(isInvalid(planMakeTopLevel(c, 'X'))).toBe(true);
 	});
 });

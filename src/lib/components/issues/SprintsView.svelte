@@ -4,7 +4,7 @@
      sections (spec §6.2, §6.3) or with the "Move to" menu. -->
 <script lang="ts">
 	import ContextMenu, { type MenuItem } from '#lib/components/ContextMenu.svelte';
-	import { isInvalid, openDescendants, planSectionMove, type Plan } from '#lib/project/plan.js';
+	import { isInvalid, openDescendants, planDrop, planMakeTopLevel, planSectionMove, type DropTarget, type Plan } from '#lib/project/plan.js';
 	import type { Resolved } from '#lib/project/roles.js';
 	import { sprintRange, sprintWhen } from '#lib/project/sprints.js';
 	import { buildSections, rowCollapseKey, type Row, type Section, type SectionKey } from '#lib/project/tree.js';
@@ -97,8 +97,9 @@
 	// ---- Drag and drop (spec §6.2, §6.3; re-parenting comes later).
 	const ctx = $derived({ data, r });
 	let drag = $state<{ issueId: string; number: number; descendants: number } | null>(null);
-	/** Where a drop would land, and what it would do. */
-	let over = $state<{ section: SectionKey; top: number; header: boolean; label: string; invalid: boolean } | null>(null);
+	/** Where a drop would land, and what it would do: a line (indented to the level the
+	 *  issue would take), a highlighted header, or a row outlined for "make sub-issue". */
+	let over = $state<{ section: SectionKey; top: number; header: boolean; onto: string | null; indent: number; label: string; invalid: boolean } | null>(null);
 	let pendingPlan: Plan | null = null;
 	let openTimer: ReturnType<typeof setTimeout> | undefined;
 	let openFor: SectionKey | null = null;
@@ -143,23 +144,37 @@
 			return (bottom ? rb.bottom : rb.top) - box.top + list!.scrollTop;
 		};
 		let sectionKey: SectionKey;
-		let afterItemId: string | null | undefined;
-		let lineTop: number;
+		let target: DropTarget;
+		let lineTop = 0;
 		let header = false;
+		let onto: string | null = null;
+		let indent = 0;
 		if (rowEl) {
 			const [key, id] = rowEl.dataset.row!.split('|') as [SectionKey, string];
 			const s = sections.find((x) => x.key === key)!;
 			const index = s.rows.findIndex((row) => row.id === id);
+			const row = s.rows[index];
 			const rb = rowEl.getBoundingClientRect();
-			const below = e.clientY > rb.top + rb.height / 2;
+			const y = (e.clientY - rb.top) / rb.height;
+			// Real rows: top quarter before, bottom quarter after, middle = make sub-issue.
+			// Ghosts aren't "onto" targets (their real row is elsewhere).
+			const zone = row.ghost ? (y < 0.5 ? 'before' : 'after') : y < 0.25 ? 'before' : y > 0.75 ? 'after' : 'onto';
 			sectionKey = key;
-			afterItemId = anchorBefore(s, below ? index + 1 : index);
-			lineTop = top(rowEl, below);
+			if (zone === 'onto') {
+				target = { kind: 'onto', rowIssueId: id, section: key };
+				onto = rowEl.dataset.row!;
+				lineTop = top(rowEl, true);
+			} else {
+				const parentId = row.item ? (row.item.issue.parent?.id ?? null) : null;
+				target = { kind: 'sibling', rowIssueId: id, parentId, zone, section: key, afterItemId: anchorBefore(s, zone === 'after' ? index + 1 : index) };
+				lineTop = top(rowEl, zone === 'after');
+				indent = row.depth;
+			}
 		} else if (headerEl) {
 			sectionKey = headerEl.dataset.sectionHeader as SectionKey;
 			const s = sections.find((x) => x.key === sectionKey)!;
 			const roots = s.rows.filter((row) => row.depth === 0 && !row.ghost && row.item && row.id !== drag!.issueId);
-			afterItemId = roots.length ? roots.at(-1)!.item!.id : undefined;
+			target = { kind: 'header', section: sectionKey, afterItemId: roots.length ? roots.at(-1)!.item!.id : undefined };
 			lineTop = top(headerEl, true);
 			header = true;
 			// Hovering a closed section opens it.
@@ -174,20 +189,21 @@
 			openFor = null;
 		}
 
-		const plan = planSectionMove(ctx, drag.issueId, sectionKey, { onlyParent: e.altKey, afterItemId });
+		const plan = planDrop(ctx, drag.issueId, target, e.altKey);
 		e.preventDefault();
 		if (isInvalid(plan)) {
 			pendingPlan = null;
 			const quiet = plan.invalid === 'Already here.' || plan.invalid === 'Nothing to change.';
 			e.dataTransfer!.dropEffect = 'none';
-			over = quiet ? null : { section: sectionKey, top: lineTop, header, label: plan.invalid, invalid: true };
+			over = quiet ? null : { section: sectionKey, top: lineTop, header, onto, indent, label: plan.invalid, invalid: true };
 			return;
 		}
 		e.dataTransfer!.dropEffect = 'move';
 		pendingPlan = plan;
-		let label = plan.summary.replace(/^Moved/, 'Move');
-		if (drag.descendants && !e.altKey) label += ` · ⌥ for #${drag.number} only`;
-		over = { section: sectionKey, top: lineTop, header, label, invalid: false };
+		let label = plan.summary.replace(/^Moved/, 'Move').replace(/^Made/, 'Make').replace(/ · moved/, ' and move');
+		const movesSection = plan.steps.some((st) => st.op.op === 'setSprint' || st.op.op === 'clearField');
+		if (drag.descendants && !e.altKey && movesSection) label += ` · ⌥ for #${drag.number} only`;
+		over = { section: sectionKey, top: lineTop, header, onto, indent, label, invalid: false };
 	}
 
 	function onDrop(e: DragEvent) {
@@ -222,6 +238,8 @@
 			{ label: 'Open on GitHub', icon: 'icon-[lucide--external-link]', run: () => list?.querySelector<HTMLAnchorElement>(`a[href="${CSS.escape(item.issue.url)}"]`)?.click() },
 			{ label: 'Copy link', icon: 'icon-[lucide--link]', run: () => void navigator.clipboard.writeText(item.issue.url) },
 		];
+		const top = planMakeTopLevel(ctx, item.issue.id);
+		if (!isInvalid(top)) items.push({ label: 'Make top level', icon: 'icon-[lucide--arrow-up-left]', run: () => onplan(top) });
 		const withSubs = move(false);
 		if (withSubs.length) items.push({ heading: subs ? `Move #${n} and sub-issues to` : `Move #${n} to` }, ...withSubs);
 		if (subs) {
@@ -297,7 +315,7 @@
 		aria-selected={isSel}
 		aria-expanded={row.hasChildren ? !row.collapsed : undefined}
 		data-row="{s.key}|{row.id}"
-		class="group/row flex min-w-0 items-center gap-2 py-1 pr-4 text-sm {drag?.issueId === row.id && !row.ghost ? 'opacity-40' : ''} {isSel ? 'bg-accent/15' : cursor?.id === row.id && cursor.section === s.key ? 'bg-panel' : 'hover:bg-panel'} {row.ghost ? 'opacity-50' : ''}"
+		class="group/row flex min-w-0 items-center gap-2 py-1 pr-4 text-sm {drag?.issueId === row.id && !row.ghost ? 'opacity-40' : ''} {over?.onto === `${s.key}|${row.id}` ? (over.invalid ? 'outline-2 -outline-offset-2 outline-bad' : 'bg-accent/10 outline-2 -outline-offset-2 outline-accent') : ''} {isSel ? 'bg-accent/15' : cursor?.id === row.id && cursor.section === s.key ? 'bg-panel' : 'hover:bg-panel'} {row.ghost ? 'opacity-50' : ''}"
 		style="padding-left: {16 + row.depth * 16}px"
 		title={row.ghost ? `Planned ${ghostNote(row)}` : undefined}
 		draggable={!row.ghost && !!row.item}
@@ -375,8 +393,10 @@
 	ondrop={onDrop}
 	ondragleave={onDragLeave}
 >
-	{#if over && !over.header}
-		<div class="pointer-events-none absolute right-4 left-4 z-10 h-0.5 rounded {over.invalid ? 'bg-bad' : 'bg-accent'}" style="top: {over.top - 1}px"></div>
+	{#if over && !over.header && !over.onto}
+		<div class="pointer-events-none absolute right-4 z-10 h-0.5 rounded {over.invalid ? 'bg-bad' : 'bg-accent'}" style="top: {over.top - 1}px; left: {36 + over.indent * 16}px">
+			<span class="absolute -top-[3px] -left-1 size-2 rounded-full {over.invalid ? 'bg-bad' : 'bg-accent'}"></span>
+		</div>
 	{/if}
 	{#if over}
 		<div

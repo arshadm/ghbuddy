@@ -102,5 +102,9 @@ export type Op =
 
 export type OpResult = { ok: boolean; error: string | null };
 
-/** An op and the op that undoes it (computed from the state before). */
-export type Step = { op: Op; undo: Op };
+/** An op and the op that undoes it (computed from the state before); `undoAlso`
+ *  runs after `undo` when one op isn't enough (e.g. restoring a sub-issue's place). */
+export type Step = { op: Op; undo: Op; undoAlso?: Op[] };
+
+/** The ops that undo a step, in order. */
+export const undoOps = (s: Step): Op[] => [s.undo, ...(s.undoAlso ?? [])];

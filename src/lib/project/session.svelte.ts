@@ -4,7 +4,7 @@
 import { errorText, projects } from '#lib/api.js';
 import { applyOps } from './apply';
 import { inverse, type Plan } from './plan';
-import type { ProjectData, Step } from './types';
+import { undoOps, type ProjectData, type Step } from './types';
 
 export type Toast = { id: number; message: string; error: boolean; undo: Plan | null };
 
@@ -28,7 +28,7 @@ export class ProjectSession {
 		if (!data || !plan.steps.length) return false;
 		const projectId = data.id;
 		const revert = (steps: Step[]) => {
-			if (this.data?.id === projectId) this.data = applyOps(this.data, [...steps].reverse().map((s) => s.undo));
+			if (this.data?.id === projectId) this.data = applyOps(this.data, [...steps].reverse().flatMap(undoOps));
 		};
 		this.data = applyOps(data, plan.steps.map((s) => s.op));
 		this.saving++;
