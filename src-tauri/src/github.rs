@@ -102,7 +102,7 @@ impl GitHub {
     }
 
     /// A mutation: any GraphQL error fails it (partial data isn't a success).
-    async fn mutate(&self, query: &str, variables: Value) -> Result<Value> {
+    pub(crate) async fn mutate(&self, query: &str, variables: Value) -> Result<Value> {
         let body = json!({ "query": query, "variables": variables });
         let res = self.send(|c| c.post(format!("{API}/graphql")).json(&body)).await?;
         let mut v: Value = res.json().await?;
@@ -170,6 +170,11 @@ fn gh_token(given: Option<&str>) -> Result<String> {
 }
 
 /// Owner and repo names go into URL paths: only GitHub's own name characters.
+/// `slug` for other modules.
+pub(crate) fn check_slug(owner: &str, repo: &str) -> Result<String> {
+    slug(owner, repo)
+}
+
 fn slug(owner: &str, repo: &str) -> Result<String> {
     let ok = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')) && s != "." && s != "..";
     if ok(owner) && ok(repo) { Ok(format!("{owner}/{repo}")) } else { Err(Error(format!("Invalid repository: {owner}/{repo}"))) }

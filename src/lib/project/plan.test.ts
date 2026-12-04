@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyOps } from './apply';
 import { issue, item, link, SPRINT, STATUS } from './fixtures';
-import { inverse, isInvalid, planBoardMove, planDrop, planFixStale, planMakeTopLevel, planSectionMove, planState, staleClosed, type Ctx, type Plan } from './plan';
+import { inverse, isInvalid, planBoardMove, planDrop, planFixStale, planMakeTopLevel, planSectionMove, planSetParent, planState, planSubOrder, staleClosed, type Ctx, type Plan } from './plan';
 import { resolve } from './roles';
 import type { Item, ProjectData } from './types';
 
@@ -268,5 +268,30 @@ describe('re-parenting (spec §6.7)', () => {
 		const c = tree();
 		expect(ok(planMakeTopLevel(c, 'G')).steps.map((s) => s.op)).toEqual([{ op: 'removeParent', parentId: 'E', childId: 'G' }]);
 		expect(isInvalid(planMakeTopLevel(c, 'X'))).toBe(true);
+	});
+});
+
+describe('detail panel plans', () => {
+	function tree() {
+		const e = issue('E'), f = issue('F'), t1 = issue('T1'), t2 = issue('T2'), x = issue('X');
+		link(e, f);
+		link(f, t1, t2);
+		return ctx([item(e), item(f), item(t1), item(t2), item(x)]);
+	}
+	it('planSetParent: change, remove, refuse no-ops and cycles; undo restores', () => {
+		const c = tree();
+		const p = ok(planSetParent(c, 'T2', 'X'));
+		expect(p.steps.map((s) => s.op)).toEqual([{ op: 'setParent', parentId: 'X', childId: 'T2' }]);
+		const d = applyOps(c.data, ops(p));
+		const back = applyOps(d, ops(inverse(p)));
+		expect(back.items.find((i) => i.issue.id === 'F')!.issue.subIssues).toEqual(['T1', 'T2']);
+		expect(ok(planSetParent(c, 'F', null)).summary).toMatch(/top level$/);
+		expect(isInvalid(planSetParent(c, 'T1', 'F'))).toBe(true);
+		expect(isInvalid(planSetParent(c, 'E', 'T1'))).toBe(true);
+	});
+	it('planSubOrder: reorders, and does nothing when already there', () => {
+		const c = tree();
+		expect(ok(planSubOrder(c, 'F', 'T2', { beforeId: 'T1' })).steps.map((s) => s.op)).toEqual([{ op: 'reorderSub', parentId: 'F', childId: 'T2', afterId: null, beforeId: 'T1' }]);
+		expect(isInvalid(planSubOrder(c, 'F', 'T2', { afterId: 'T1' }))).toBe(true);
 	});
 });

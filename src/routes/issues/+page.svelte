@@ -3,6 +3,7 @@
 <script lang="ts">
 	import { errorText, projects } from '#lib/api.js';
 	import BoardView from '#lib/components/issues/BoardView.svelte';
+	import IssuePanel from '#lib/components/issues/IssuePanel.svelte';
 	import SprintsView from '#lib/components/issues/SprintsView.svelte';
 	import UndoToast from '#lib/components/issues/UndoToast.svelte';
 	import { ProjectSession } from '#lib/project/session.svelte.js';
@@ -76,6 +77,29 @@
 		if (!isInvalid(plan)) void project.run(plan);
 	}
 	const setTab = (t: 'sprints' | 'board') => key && setProjectPrefs(key, { tab: t });
+
+	// The detail panel's width: drag its edge (or arrow keys on it), saved.
+	const PANEL_MIN = 320;
+	const clampPanel = (w: number) => Math.round(Math.min(Math.max(w, PANEL_MIN), Math.max(PANEL_MIN, window.innerWidth * 0.6)));
+	let panelLive = $state<number | null>(null);
+	const panelWidth = $derived(panelLive ?? settings.issuePanelWidth);
+	function panelResize(e: PointerEvent) {
+		if (!(e.buttons & 1)) return;
+		const right = (e.currentTarget as HTMLElement).parentElement!.getBoundingClientRect().right;
+		panelLive = clampPanel(right - e.clientX);
+	}
+	function panelResizeEnd() {
+		if (panelLive !== null) void saveSetting('issuePanelWidth', panelLive);
+		panelLive = null;
+	}
+	function panelResizeKey(e: KeyboardEvent) {
+		const step = e.shiftKey ? 64 : 16;
+		if (e.key === 'ArrowLeft') void saveSetting('issuePanelWidth', clampPanel(settings.issuePanelWidth + step));
+		else if (e.key === 'ArrowRight') void saveSetting('issuePanelWidth', clampPanel(settings.issuePanelWidth - step));
+		else if (e.key === 'Home' || e.key === 'Enter') void saveSetting('issuePanelWidth', 420);
+		else return;
+		e.preventDefault();
+	}
 </script>
 
 <div class="flex h-full flex-col">
@@ -131,11 +155,35 @@
 			</div>
 		{/if}
 		{#if data && r}
-			{#if tab === 'sprints'}
-				<SprintsView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
-			{:else}
-				<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
-			{/if}
+			<div class="flex min-h-0 flex-1">
+				<div class="flex min-w-0 flex-1 flex-col">
+					{#if tab === 'sprints'}
+						<SprintsView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
+					{:else}
+						<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
+					{/if}
+				</div>
+				{#if selected}
+					<div class="relative flex shrink-0" style="width: {panelWidth}px">
+						<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+						<div
+							role="separator"
+							aria-orientation="vertical"
+							aria-label="Resize the issue panel"
+							aria-valuenow={panelWidth}
+							tabindex="0"
+							class="absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize hover:bg-accent/30 focus:bg-accent/30 focus:outline-none"
+							onpointerdown={(e) => (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)}
+							onpointermove={panelResize}
+							onpointerup={panelResizeEnd}
+							onkeydown={panelResizeKey}
+						></div>
+						<div class="min-w-0 flex-1">
+							<IssuePanel issueId={selected} {data} {r} {today} {project} onselect={(id) => (selected = id)} onclose={() => (selected = null)} />
+						</div>
+					</div>
+				{/if}
+			</div>
 		{:else if loading}
 			<p class="m-6 text-sm text-muted">Loading {key.replace('/', ' #')}…</p>
 		{/if}

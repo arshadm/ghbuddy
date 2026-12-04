@@ -334,3 +334,22 @@ export function planMakeTopLevel(ctx: Ctx, issueId: string): Plan | Invalid {
 	if (isInvalid(steps)) return steps;
 	return { steps, summary: `Made #${item.issue.number} top level` };
 }
+
+/** Change an issue's parent from the detail panel (null = top level), last among new siblings. */
+export function planSetParent(ctx: Ctx, childId: string, parentId: string | null): Plan | Invalid {
+	const item = ctx.data.items.find((i) => i.issue.id === childId);
+	if (!item) return { invalid: 'This issue is not in the project.' };
+	if ((item.issue.parent?.id ?? null) === parentId) return { invalid: 'Already its parent.' };
+	const steps = reparentSteps(ctx, childId, parentId, null);
+	if (isInvalid(steps)) return steps;
+	const n = item.issue.number;
+	return { steps, summary: parentId ? `Made #${n} a sub-issue of #${num(ctx, parentId)}` : `Made #${n} top level` };
+}
+
+/** Reorder a sub-issue among its siblings (detail panel). */
+export function planSubOrder(ctx: Ctx, parentId: string, childId: string, place: SubPlace): Plan | Invalid {
+	const steps = reparentSteps(ctx, childId, parentId, place);
+	if (isInvalid(steps)) return steps;
+	if (!steps.length) return { invalid: 'Already here.' };
+	return { steps, summary: `Moved #${num(ctx, childId)}` };
+}

@@ -4,7 +4,7 @@
 import { errorText, projects } from '#lib/api.js';
 import { applyOps } from './apply';
 import { inverse, type Plan } from './plan';
-import { undoOps, type ProjectData, type Step } from './types';
+import { undoOps, type Issue, type ProjectData, type Step } from './types';
 
 export type Toast = { id: number; message: string; error: boolean; undo: Plan | null };
 
@@ -52,6 +52,18 @@ export class ProjectSession {
 		} finally {
 			this.saving--;
 		}
+	}
+
+	/** Change an issue in the loaded project after a direct edit (title, labels…). */
+	patchIssue(issueId: string, f: (i: Issue) => Issue) {
+		const d = this.data;
+		if (!d) return;
+		this.data = { ...d, items: d.items.map((it) => (it.issue.id === issueId ? { ...it, issue: f(it.issue) } : it)) };
+	}
+
+	/** Show a message (e.g. a failed direct edit). */
+	notify(message: string, error = false) {
+		this.show(message, error, null);
 	}
 
 	/** Undo the action a toast offers (not itself undoable). */

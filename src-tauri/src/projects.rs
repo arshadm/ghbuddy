@@ -696,6 +696,178 @@ pub async fn apply(gh: &GitHub, project_id: &str, ops: &[Op]) -> Result<Vec<OpRe
     Ok(out)
 }
 
+// ---------------------------------------------------------------- issue detail (spec §4.3, §7.3)
+
+const ISSUE_QUERY: &str = r#"query($id: ID!, $before: String) {
+  node(id: $id) { ... on Issue {
+    id number title url state stateReason body createdAt
+    author { login avatarUrl }
+    repository { id nameWithOwner }
+    issueType { id name color }
+    labels(first: 50) { nodes { id name color } }
+    assignees(first: 20) { nodes { id login avatarUrl } }
+    parent { id number title url state }
+    subIssues(first: 100) { nodes { id number title url state issueType { id name color } repository { nameWithOwner } } }
+    closedByPullRequestsReferences(first: 10, includeClosedPrs: true) {
+      nodes { number title url state isDraft repository { nameWithOwner } }
+    }
+    comments(last: 20, before: $before) {
+      totalCount
+      pageInfo { hasPreviousPage startCursor }
+      nodes { id body createdAt url author { login avatarUrl } viewerCanUpdate }
+    }
+  } }
+}"#;
+
+/// An issue's full detail for the panel; `before` pages back through comments.
+async fn issue_detail_with(gh: &GitHub, id: String, before: Option<String>) -> Result<Value> {
+    let data = gh.graphql(ISSUE_QUERY, json!({ "id": node_id(&id)?, "before": before })).await?;
+    let node = data["node"].clone();
+    if node.is_null() {
+        return Err(Error("This issue no longer exists, or you can't see it.".into()));
+    }
+    Ok(node)
+}
+
+#[tauri::command]
+pub async fn issue_detail(gh: State<'_, GitHub>, id: String, before: Option<String>) -> Result<Value> {
+    issue_detail_with(&gh, id, before).await
+}
+
+const REPO_META_QUERY: &str = r#"query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    id nameWithOwner
+    labels(first: 100, orderBy: {field: NAME, direction: ASC}) { nodes { id name color description } }
+    issueTypes(first: 25) { nodes { id name color description } }
+    assignableUsers(first: 100) { nodes { id login name avatarUrl } }
+  }
+}"#;
+
+/// A repository's labels, issue types and assignable users (for the panel's pickers).
+async fn repo_meta_with(gh: &GitHub, owner: String, name: String) -> Result<Value> {
+    crate::github::check_slug(&owner, &name)?;
+    let data = gh.graphql(REPO_META_QUERY, json!({ "owner": owner, "name": name })).await?;
+    if data["repository"].is_null() {
+        return Err(Error(format!("Repository {owner}/{name} not found.")));
+    }
+    Ok(data["repository"].clone())
+}
+
+#[tauri::command]
+pub async fn repo_meta(gh: State<'_, GitHub>, owner: String, name: String) -> Result<Value> {
+    repo_meta_with(&gh, owner, name).await
+}
+
+/// Edit an issue's title and/or body.
+async fn issue_update_with(gh: &GitHub, id: String, title: Option<String>, body: Option<String>) -> Result<()> {
+    let mut input = json!({ "id": node_id(&id)? });
+    if let Some(t) = title {
+        if t.trim().is_empty() {
+            return Err(Error("The title can't be empty.".into()));
+        }
+        input["title"] = json!(t);
+    }
+    if let Some(b) = body {
+        input["body"] = json!(b);
+    }
+    gh.mutate("mutation($i: UpdateIssueInput!) { updateIssue(input: $i) { clientMutationId } }", json!({ "i": input })).await?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn issue_update(gh: State<'_, GitHub>, id: String, title: Option<String>, body: Option<String>) -> Result<()> {
+    issue_update_with(&gh, id, title, body).await
+}
+
+/// Set (or clear, with no type) an issue's type.
+async fn issue_set_type_with(gh: &GitHub, id: String, type_id: Option<String>) -> Result<()> {
+    let t = type_id.as_deref().map(node_id).transpose()?;
+    gh.mutate(
+        "mutation($i: UpdateIssueIssueTypeInput!) { updateIssueIssueType(input: $i) { clientMutationId } }",
+        json!({ "i": { "issueId": node_id(&id)?, "issueTypeId": t } }),
+    )
+    .await?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn issue_set_type(gh: State<'_, GitHub>, id: String, type_id: Option<String>) -> Result<()> {
+    issue_set_type_with(&gh, id, type_id).await
+}
+
+fn ids(list: &[String]) -> Result<Vec<&str>> {
+    list.iter().map(|s| node_id(s)).collect()
+}
+
+/// Add and remove labels.
+async fn issue_labels_with(gh: &GitHub, id: String, add: Vec<String>, remove: Vec<String>) -> Result<()> {
+    let id = node_id(&id)?;
+    if !add.is_empty() {
+        gh.mutate(
+            "mutation($i: AddLabelsToLabelableInput!) { addLabelsToLabelable(input: $i) { clientMutationId } }",
+            json!({ "i": { "labelableId": id, "labelIds": ids(&add)? } }),
+        )
+        .await?;
+    }
+    if !remove.is_empty() {
+        gh.mutate(
+            "mutation($i: RemoveLabelsFromLabelableInput!) { removeLabelsFromLabelable(input: $i) { clientMutationId } }",
+            json!({ "i": { "labelableId": id, "labelIds": ids(&remove)? } }),
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn issue_labels(gh: State<'_, GitHub>, id: String, add: Vec<String>, remove: Vec<String>) -> Result<()> {
+    issue_labels_with(&gh, id, add, remove).await
+}
+
+/// Add and remove assignees (user node ids).
+async fn issue_assignees_with(gh: &GitHub, id: String, add: Vec<String>, remove: Vec<String>) -> Result<()> {
+    let id = node_id(&id)?;
+    if !add.is_empty() {
+        gh.mutate(
+            "mutation($i: AddAssigneesToAssignableInput!) { addAssigneesToAssignable(input: $i) { clientMutationId } }",
+            json!({ "i": { "assignableId": id, "assigneeIds": ids(&add)? } }),
+        )
+        .await?;
+    }
+    if !remove.is_empty() {
+        gh.mutate(
+            "mutation($i: RemoveAssigneesFromAssignableInput!) { removeAssigneesFromAssignable(input: $i) { clientMutationId } }",
+            json!({ "i": { "assignableId": id, "assigneeIds": ids(&remove)? } }),
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn issue_assignees(gh: State<'_, GitHub>, id: String, add: Vec<String>, remove: Vec<String>) -> Result<()> {
+    issue_assignees_with(&gh, id, add, remove).await
+}
+
+/// Comment on an issue; returns the new comment.
+async fn issue_comment_with(gh: &GitHub, id: String, body: String) -> Result<Value> {
+    if body.trim().is_empty() {
+        return Err(Error("The comment is empty.".into()));
+    }
+    let data = gh
+        .mutate(
+            "mutation($i: AddCommentInput!) { addComment(input: $i) { commentEdge { node { id body createdAt url author { login avatarUrl } viewerCanUpdate } } } }",
+            json!({ "i": { "subjectId": node_id(&id)?, "body": body } }),
+        )
+        .await?;
+    Ok(data["addComment"]["commentEdge"]["node"].clone())
+}
+
+#[tauri::command]
+pub async fn issue_comment(gh: State<'_, GitHub>, id: String, body: String) -> Result<Value> {
+    issue_comment_with(&gh, id, body).await
+}
+
 // ---------------------------------------------------------------- commands
 
 #[tauri::command]
@@ -1028,5 +1200,56 @@ mod tests {
         assert_eq!(subs(&z, &compaction), std::slice::from_ref(&policy));
         assert_eq!(subs(&z, &wal), wal_subs);
         println!("ok: re-parented, placed, reordered, and restored");
+    }
+
+    /// Live issue edits on the sandbox (spec §7.4): title, type, labels, assignees, comment
+    /// and description, each checked through `issue_detail` and put back.
+    /// `cargo test live_sandbox_issue_edits -- --ignored --nocapture`.
+    #[tokio::test]
+    #[ignore]
+    async fn live_sandbox_issue_edits() {
+        let gh = GitHub::default();
+        let p = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(p.title, "GHBuddy test", "only ever write to the sandbox");
+        let item = p.items.iter().find(|i| i.issue.title == "Task: size-tiered policy").unwrap();
+        let id = item.issue.id.clone();
+        let before = issue_detail_with(&gh, id.clone(), None).await.unwrap();
+        let meta = repo_meta_with(&gh, "arshadm".into(), "ghbuddy-sandbox".into()).await.unwrap();
+        let find = |list: &str, key: &str, val: &str| -> String {
+            meta[list]["nodes"].as_array().unwrap().iter().find(|n| n[key] == val).unwrap_or_else(|| panic!("{list} {val}"))["id"].as_str().unwrap().to_string()
+        };
+        let bug = find("issueTypes", "name", "Bug");
+        let task = find("issueTypes", "name", "Task");
+        let label = meta["labels"]["nodes"][0]["id"].as_str().unwrap().to_string();
+        let me = find("assignableUsers", "login", "arshadm");
+
+        let title = before["title"].as_str().unwrap().to_string();
+        let body = before["body"].as_str().unwrap_or("").to_string();
+        issue_update_with(&gh, id.clone(), Some(format!("{title} (edited)")), Some("Edited **body**".into())).await.unwrap();
+        issue_set_type_with(&gh, id.clone(), Some(bug)).await.unwrap();
+        issue_labels_with(&gh, id.clone(), vec![label.clone()], vec![]).await.unwrap();
+        issue_assignees_with(&gh, id.clone(), vec![me.clone()], vec![]).await.unwrap();
+        let c = issue_comment_with(&gh, id.clone(), "GHBuddy live test comment".into()).await.unwrap();
+        assert!(c["id"].is_string(), "{c}");
+
+        let d = issue_detail_with(&gh, id.clone(), None).await.unwrap();
+        assert_eq!(d["title"], format!("{title} (edited)"));
+        assert_eq!(d["body"], "Edited **body**");
+        assert_eq!(d["issueType"]["name"], "Bug");
+        assert!(d["labels"]["nodes"].as_array().unwrap().iter().any(|l| l["id"] == label.as_str()));
+        assert!(d["assignees"]["nodes"].as_array().unwrap().iter().any(|a| a["login"] == "arshadm"));
+        assert!(d["comments"]["nodes"].as_array().unwrap().iter().any(|x| x["id"] == c["id"]));
+        assert!(issue_update_with(&gh, id.clone(), Some("  ".into()), None).await.is_err(), "empty title refused");
+
+        // Put it back (the comment stays: there's no delete in the app).
+        issue_update_with(&gh, id.clone(), Some(title.clone()), Some(body.clone())).await.unwrap();
+        issue_set_type_with(&gh, id.clone(), Some(task)).await.unwrap();
+        issue_labels_with(&gh, id.clone(), vec![], vec![label]).await.unwrap();
+        issue_assignees_with(&gh, id.clone(), vec![], vec![me]).await.unwrap();
+        let z = issue_detail_with(&gh, id, None).await.unwrap();
+        assert_eq!((z["title"].as_str(), z["issueType"]["name"].as_str()), (Some(title.as_str()), Some("Task")));
+        assert_eq!(z["labels"]["nodes"].as_array().unwrap().len(), before["labels"]["nodes"].as_array().unwrap().len());
+        assert_eq!(z["assignees"]["nodes"].as_array().unwrap().len(), before["assignees"]["nodes"].as_array().unwrap().len());
+        println!("ok: title, body, type, label, assignee and comment written, read back and restored");
     }
 }

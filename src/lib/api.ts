@@ -217,3 +217,41 @@ export const projects = {
 	/** Apply ops in order; one result per op (GitHub runs later ops even if one fails). */
 	apply: (projectId: string, ops: Op[]) => invoke<OpResult[]>('project_apply', { projectId, ops }),
 };
+
+export type IssueComment = { id: string; body: string; createdAt: string; url: string; author: { login: string; avatarUrl: string } | null; viewerCanUpdate: boolean };
+export type IssueDetail = {
+	id: string;
+	number: number;
+	title: string;
+	url: string;
+	state: 'OPEN' | 'CLOSED';
+	stateReason: string | null;
+	body: string;
+	createdAt: string;
+	author: { login: string; avatarUrl: string } | null;
+	repository: { id: string; nameWithOwner: string };
+	issueType: { id: string; name: string; color: string } | null;
+	labels: { nodes: { id: string; name: string; color: string }[] };
+	assignees: { nodes: { id: string; login: string; avatarUrl: string }[] };
+	parent: { id: string; number: number; title: string; url: string; state: string } | null;
+	subIssues: { nodes: { id: string; number: number; title: string; url: string; state: 'OPEN' | 'CLOSED'; issueType: { id: string; name: string; color: string } | null; repository: { nameWithOwner: string } }[] };
+	closedByPullRequestsReferences: { nodes: { number: number; title: string; url: string; state: 'OPEN' | 'CLOSED' | 'MERGED'; isDraft: boolean; repository: { nameWithOwner: string } }[] };
+	comments: { totalCount: number; pageInfo: { hasPreviousPage: boolean; startCursor: string | null }; nodes: IssueComment[] };
+};
+export type RepoMeta = {
+	id: string;
+	nameWithOwner: string;
+	labels: { nodes: { id: string; name: string; color: string; description: string | null }[] };
+	issueTypes: { nodes: { id: string; name: string; color: string; description: string | null }[] };
+	assignableUsers: { nodes: { id: string; login: string; name: string | null; avatarUrl: string }[] };
+};
+
+export const issues = {
+	detail: (id: string, before: string | null = null) => invoke<IssueDetail>('issue_detail', { id, before }),
+	repoMeta: (r: Repo) => invoke<RepoMeta>('repo_meta', { owner: r.owner, name: r.name }),
+	update: (id: string, edit: { title?: string; body?: string }) => invoke<void>('issue_update', { id, title: edit.title ?? null, body: edit.body ?? null }),
+	setType: (id: string, typeId: string | null) => invoke<void>('issue_set_type', { id, typeId }),
+	labels: (id: string, add: string[], remove: string[]) => invoke<void>('issue_labels', { id, add, remove }),
+	assignees: (id: string, add: string[], remove: string[]) => invoke<void>('issue_assignees', { id, add, remove }),
+	comment: (id: string, body: string) => invoke<IssueComment>('issue_comment', { id, body }),
+};
