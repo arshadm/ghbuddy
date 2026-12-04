@@ -495,7 +495,12 @@
 					{@render newRow(s)}
 				</div>
 			{:else}
-				<p class="px-11 pb-1 text-sm text-muted">{match && s.planned ? 'No issues here match the filter.' : s.group === 'backlog' ? 'The backlog is empty.' : 'Nothing planned yet.'}</p>
+				<!-- Empty: just the "+ New issue…" row (a past sprint says so instead); a filter that hides everything says that. -->
+				{#if match && s.planned}
+					<p class="px-11 pb-1 text-sm text-muted">No issues here match the filter.</p>
+				{:else if s.group === 'past'}
+					<p class="px-11 pb-3 text-sm text-muted">Nothing was planned.</p>
+				{/if}
 				<div class="pb-2">{@render newRow(s)}</div>
 			{/if}
 		{/if}
