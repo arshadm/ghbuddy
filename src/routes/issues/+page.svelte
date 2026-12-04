@@ -237,7 +237,7 @@
 				{/if}
 			</div>
 		{:else if loading}
-			<p class="m-6 text-sm text-muted">Loading {key.replace('/', ' #')}…</p>
+			<p class="m-6 text-sm text-muted">Loading {labels[key]}…</p>
 		{/if}
 	{/if}
 </div>
