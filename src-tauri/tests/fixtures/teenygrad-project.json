@@ -1,0 +1,147 @@
+{
+ "data": {
+  "repositoryOwner": {
+   "projectV2": {
+    "id": "PVT_kwDOCF3UHc4BukNq",
+    "number": 2,
+    "title": "teenygrad",
+    "url": "https://github.com/orgs/teenygrad/projects/2",
+    "items": {
+     "totalCount": 84
+    },
+    "fields": {
+     "nodes": [
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHP0",
+       "name": "Title"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHP4",
+       "name": "Assignees"
+      },
+      {
+       "__typename": "ProjectV2SingleSelectField",
+       "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA",
+       "name": "Status",
+       "options": [
+        {
+         "id": "0685ae6d",
+         "name": "Backlog",
+         "color": "GRAY"
+        },
+        {
+         "id": "aa2991c1",
+         "name": "Todo",
+         "color": "BLUE"
+        },
+        {
+         "id": "2be57048",
+         "name": "In Progress",
+         "color": "YELLOW"
+        },
+        {
+         "id": "7e7d79cc",
+         "name": "In Review",
+         "color": "PURPLE"
+        },
+        {
+         "id": "f290ce0f",
+         "name": "Done",
+         "color": "GREEN"
+        }
+       ]
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQE",
+       "name": "Labels"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQI",
+       "name": "Linked pull requests"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQM",
+       "name": "Milestone"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQQ",
+       "name": "Repository"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQY",
+       "name": "Reviewers"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQc",
+       "name": "Parent issue"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQg",
+       "name": "Sub-issues progress"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQk",
+       "name": "Created"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQo",
+       "name": "Updated"
+      },
+      {
+       "__typename": "ProjectV2Field",
+       "id": "PVTF_lADOCF3UHc4BukNqzhsoHQs",
+       "name": "Closed"
+      },
+      {
+       "__typename": "ProjectV2IterationField",
+       "id": "PVTIF_lADOCF3UHc4BukNqzhsoHbY",
+       "name": "Sprint",
+       "configuration": {
+        "duration": 7,
+        "startDay": 1,
+        "iterations": [
+         {
+          "id": "73f3a53e",
+          "title": "Sprint 1",
+          "startDate": "2026-12-07",
+          "duration": 7
+         },
+         {
+          "id": "476a5219",
+          "title": "Sprint 2",
+          "startDate": "2026-12-14",
+          "duration": 7
+         },
+         {
+          "id": "bc01651d",
+          "title": "Sprint 3",
+          "startDate": "2026-12-21",
+          "duration": 7
+         },
+         {
+          "id": "09cb08a7",
+          "title": "Sprint 4",
+          "startDate": "2026-12-28",
+          "duration": 7
+         }
+        ],
+        "completedIterations": []
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

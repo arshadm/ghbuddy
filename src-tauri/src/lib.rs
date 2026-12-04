@@ -2,6 +2,7 @@ mod claude;
 mod error;
 mod github;
 mod notes;
+mod projects;
 mod shell;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -38,6 +39,8 @@ pub fn run() {
             github::run_jobs,
             github::job_log,
             github::run_action,
+            projects::projects_list,
+            projects::project_load,
             notes::note_load,
             notes::note_save,
             notes::notes_location,

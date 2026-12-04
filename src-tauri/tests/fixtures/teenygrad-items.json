@@ -1,0 +1,6552 @@
+{
+ "data": {
+  "node": {
+   "items": {
+    "pageInfo": {
+     "hasNextPage": false,
+     "endCursor": "Y3Vyc29yOnYyOpK5MDAwMDAwMDAuMDExOTA0NzYxOTA0NzYxOc4Tmjdm"
+    },
+    "nodes": [
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaKuY",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABeI6Gpw",
+       "number": 121,
+       "title": "teeny-kernels: 7 snapshot tests fail on main \u2014 PTX snapshots embed CUDA-version-dependent libdevice code",
+       "url": "https://github.com/teenygrad/teenygrad/issues/121",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-11-12T23:46:25Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": null,
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaKxU",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABeI-8Zw",
+       "number": 122,
+       "title": "teeny-onnx: imported graphs carry no tensor values, so no ONNX model can be run (and Op::Constant cannot be materialised)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/122",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-11-10T23:00:25Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": null,
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaKy0",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABeYt-FQ",
+       "number": 129,
+       "title": "teeny-onnx: missing value_info silently gives a node its input's shape (every FoundationStereo intermediate would be wrong)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/129",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-11-11T21:58:29Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": null,
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaK0U",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABeYuciw",
+       "number": 131,
+       "title": "RuntimeModel + teeny-onnx: three ways to silently get zeros when running an imported model (dangling weight inputs, hidden param slots, unexposed feed order)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/131",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-11-11T17:52:29Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": null,
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaK1g",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABecbc2w",
+       "number": 132,
+       "title": "teeny-onnx: Squeeze/Unsqueeze axes operand ignored since opset 13, silently changing the operation (3,657 nodes in one export)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/132",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-11-11T22:09:23Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": null,
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaK4M",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABeyxb9w",
+       "number": 143,
+       "title": "CUDA: MatmulForward is silently wrong when k or n is not a multiple of 4, and faults with error 716 at some tile sizes (RISC-V is exact)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/143",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-11-13T17:59:54Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": null,
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": [
+         {
+          "login": "arshadm",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/1391251?u=bbf28d5876cdcb1e9eeba8839809c72a19421a6a&v=4"
+         }
+        ]
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLCQ",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABfCaXnQ",
+       "number": 151,
+       "title": "Reduce ops ignore their axes: any reduction over a non-innermost axis silently sums the wrong elements",
+       "url": "https://github.com/teenygrad/teenygrad/issues/151",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-11-13T19:28:14Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": null,
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLFc",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABfClfOQ",
+       "number": 152,
+       "title": "Softmax is lowered as a 2-D last-axis softmax: the grid is shape[0] instead of the row count, and Op::Softmax's dim is dropped",
+       "url": "https://github.com/teenygrad/teenygrad/issues/152",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:51:31Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-nA",
+          "name": "area/onnx",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBUw",
+          "name": "topic/correctness",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLIU",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABfKfYYA",
+       "number": 157,
+       "title": "Op::Gelu lowers to the tanh approximation, while PyTorch and ONNX default to exact (erf) GELU; teeny-onnx drops Gelu's approximate attribute",
+       "url": "https://github.com/teenygrad/teenygrad/issues/157",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:51:35Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-nA",
+          "name": "area/onnx",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBUw",
+          "name": "topic/correctness",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLLU",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABfKfY2A",
+       "number": 158,
+       "title": "Op::LeakyRelu has no runtime support: RuntimeModel panics \"not implemented\" (same stub for ELU, SELU, Softplus, Hardtanh, \u2026)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/158",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:51:39Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLOI",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABh5CmWg",
+       "number": 170,
+       "title": "`T::cast`'s `bitcast` flag is silently ignored: the cast always converts by value, so an f32 buffer cannot carry packed integer data",
+       "url": "https://github.com/teenygrad/teenygrad/issues/170",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-11-25T18:42:49Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": null,
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLQo",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLu2OA",
+       "number": 190,
+       "title": "teeny-quant: safetensors model quantization crate for deployment",
+       "url": "https://github.com/teenygrad/teenygrad/issues/190",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:42:46Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc45LQyE",
+        "name": "Epic",
+        "color": "PURPLE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": [
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLvA6A"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLvjSA"
+         }
+        ]
+       },
+       "subIssuesSummary": {
+        "total": 2,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLRg",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLu41Q",
+       "number": 191,
+       "title": "Technical debt",
+       "url": "https://github.com/teenygrad/teenygrad/issues/191",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:42:49Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc45LQyE",
+        "name": "Epic",
+        "color": "PURPLE"
+       },
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": [
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLvmAw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLvpGA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLvsXw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLvvmA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLvygQ"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLv1Rw"
+         }
+        ]
+       },
+       "subIssuesSummary": {
+        "total": 6,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLTE",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLu7VA",
+       "number": 192,
+       "title": "teeny-llm: an OpenAI-compatible LLM serving stack",
+       "url": "https://github.com/teenygrad/teenygrad/issues/192",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:42:51Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc45LQyE",
+        "name": "Epic",
+        "color": "PURPLE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLUc",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+       "number": 193,
+       "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/193",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:42:54Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc45LQyE",
+        "name": "Epic",
+        "color": "PURPLE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": [
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLv7ew"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwZ_Q"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwdAQ"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwlcw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwrbw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwuQw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLww3g"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwzSg"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLw14Q"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLw45g"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLw-SQ"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxEBg"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxG_A"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxJtg"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxMhQ"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxSXg"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxYfQ"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLx34g"
+         }
+        ]
+       },
+       "subIssuesSummary": {
+        "total": 18,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLVw",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvmAw",
+       "number": 207,
+       "title": "Move custom-op output dtype into CustomOp::infer_output_dtype and drop record_custom's dtype parameter",
+       "url": "https://github.com/teenygrad/teenygrad/issues/207",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:32Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8Bg",
+          "name": "area/core",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu41Q",
+        "number": 191,
+        "title": "Technical debt",
+        "url": "https://github.com/teenygrad/teenygrad/issues/191",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLYg",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvA6A",
+       "number": 194,
+       "title": "Static activation quantization via ONNX-calibrated forward pass",
+       "url": "https://github.com/teenygrad/teenygrad/issues/194",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:42:57Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc45LQyE",
+        "name": "Epic",
+        "color": "PURPLE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-nA",
+          "name": "area/onnx",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu2OA",
+        "number": 190,
+        "title": "teeny-quant: safetensors model quantization crate for deployment",
+        "url": "https://github.com/teenygrad/teenygrad/issues/190",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": [
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxeJg"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxg7Q"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxjzA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxmzQ"
+         }
+        ]
+       },
+       "subIssuesSummary": {
+        "total": 4,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLaM",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvpGA",
+       "number": 208,
+       "title": "teeny-onnx: add a from_bytes import entry point and read model files whole instead of streaming",
+       "url": "https://github.com/teenygrad/teenygrad/issues/208",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:34Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-nA",
+          "name": "area/onnx",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu41Q",
+        "number": 191,
+        "title": "Technical debt",
+        "url": "https://github.com/teenygrad/teenygrad/issues/191",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLao",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvjSA",
+       "number": 206,
+       "title": "Ultralytics YOLO test fixture (safetensors + ONNX export)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/206",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:29Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu2OA",
+        "number": 190,
+        "title": "teeny-quant: safetensors model quantization crate for deployment",
+        "url": "https://github.com/teenygrad/teenygrad/issues/190",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLbA",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLv7ew",
+       "number": 214,
+       "title": "perf: per-kernel profiling in the runtime and a batched benchmark in teeny-bench",
+       "url": "https://github.com/teenygrad/teenygrad/issues/214",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:46:43Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD--g",
+          "name": "area/bench",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLbc",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvsXw",
+       "number": 209,
+       "title": "Replace ConstantTensor's to_i64_vec/to_f64_vec with one generic to_vec::<T>() built on num_traits::NumCast",
+       "url": "https://github.com/teenygrad/teenygrad/issues/209",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:37Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8Bg",
+          "name": "area/core",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu41Q",
+        "number": 191,
+        "title": "Technical debt",
+        "url": "https://github.com/teenygrad/teenygrad/issues/191",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLbw",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwZ_Q",
+       "number": 224,
+       "title": "feat: kernel autotuning per (shape bucket, device), cached with the kernel cache",
+       "url": "https://github.com/teenygrad/teenygrad/issues/224",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:17Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8VQ",
+          "name": "area/compiler",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLb4",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvvmA",
+       "number": 210,
+       "title": "Remove the activation misc modules: move LeakyRelu, Threshold, Softsign, Softshrink and Softplus into named modules",
+       "url": "https://github.com/teenygrad/teenygrad/issues/210",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:39Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8Bg",
+          "name": "area/core",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu41Q",
+        "number": 191,
+        "title": "Technical debt",
+        "url": "https://github.com/teenygrad/teenygrad/issues/191",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLcM",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwdAQ",
+       "number": 225,
+       "title": "feat: LLM fusion rewrite rules in the graph optimiser (norm+mul, residual+norm, QKV/gate-up merge, GEMM epilogues, rope+kv store)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/225",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:19Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8VQ",
+          "name": "area/compiler",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLcU",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvygQ",
+       "number": 211,
+       "title": "einsum_plan: limit only the output rank; operands can be EINSUM_MAX_RANK + 1",
+       "url": "https://github.com/teenygrad/teenygrad/issues/211",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:42Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu41Q",
+        "number": 191,
+        "title": "Technical debt",
+        "url": "https://github.com/teenygrad/teenygrad/issues/191",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLcg",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwlcw",
+       "number": 228,
+       "title": "feat: bf16/f16 kernels - #[kernel] cannot monomorphise f16/bf16, and runtime buffers are f32-only",
+       "url": "https://github.com/teenygrad/teenygrad/issues/228",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:27Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8uA",
+          "name": "area/teenyc",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLco",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLv1Rw",
+       "number": 212,
+       "title": "Benchmarks for critical kernels (matmul/linear, attention, norms) on CUDA and RISC-V",
+       "url": "https://github.com/teenygrad/teenygrad/issues/212",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:45Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD--g",
+          "name": "area/bench",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu41Q",
+        "number": 191,
+        "title": "Technical debt",
+        "url": "https://github.com/teenygrad/teenygrad/issues/191",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLc0",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwrbw",
+       "number": 230,
+       "title": "perf(cuda): remove cuCtxSynchronize after every kernel launch; use a dedicated stream",
+       "url": "https://github.com/teenygrad/teenygrad/issues/230",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:32Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLdI",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwuQw",
+       "number": 231,
+       "title": "perf(cuda): CUDA graph capture per batch/token bucket in the inference runtime",
+       "url": "https://github.com/teenygrad/teenygrad/issues/231",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:35Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLdQ",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLww3g",
+       "number": 232,
+       "title": "perf(cuda): stop allocating/freeing TMA scratch around each launch",
+       "url": "https://github.com/teenygrad/teenygrad/issues/232",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:37Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBlw",
+          "name": "topic/memory",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLdw",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwzSg",
+       "number": 233,
+       "title": "perf(cuda): quantized GEMV/GEMM (int4/int8 dequant in registers feeding MMA)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/233",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:40Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLeM",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLw14Q",
+       "number": 234,
+       "title": "perf(cuda): tensor-core GEMM for prefill and batched decode in the LLM path",
+       "url": "https://github.com/teenygrad/teenygrad/issues/234",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:42Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLec",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLw45g",
+       "number": 235,
+       "title": "perf(cuda): pinned host staging buffers and async copies overlapping compute",
+       "url": "https://github.com/teenygrad/teenygrad/issues/235",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:45Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBlw",
+          "name": "topic/memory",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLj4",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxeJg",
+       "number": 248,
+       "title": "Verify/extend teeny-onnx op coverage for YOLO's op set",
+       "url": "https://github.com/teenygrad/teenygrad/issues/248",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:19Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-nA",
+          "name": "area/onnx",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvA6A",
+        "number": 194,
+        "title": "Static activation quantization via ONNX-calibrated forward pass",
+        "url": "https://github.com/teenygrad/teenygrad/issues/194",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLkk",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLw-SQ",
+       "number": 237,
+       "title": "feat(cuda): FP8 and NVFP4/MXFP4 matmuls on Blackwell via dot_scaled",
+       "url": "https://github.com/teenygrad/teenygrad/issues/237",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:47:23Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLmE",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxg7Q",
+       "number": 249,
+       "title": "Verify/extend teeny-compiler ndarray backend for YOLO forward-pass execution",
+       "url": "https://github.com/teenygrad/teenygrad/issues/249",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:21Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8VQ",
+          "name": "area/compiler",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvA6A",
+        "number": 194,
+        "title": "Static activation quantization via ONNX-calibrated forward pass",
+        "url": "https://github.com/teenygrad/teenygrad/issues/194",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLms",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxEBg",
+       "number": 239,
+       "title": "perf(riscv): lower T::dot to the SpacemiT IME matrix extension in teenyc",
+       "url": "https://github.com/teenygrad/teenygrad/issues/239",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:55Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8uA",
+          "name": "area/teenyc",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLng",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxjzA",
+       "number": 250,
+       "title": "Calibration observers: min/max and percentile/histogram activation range collection",
+       "url": "https://github.com/teenygrad/teenygrad/issues/250",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:24Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvA6A",
+        "number": 194,
+        "title": "Static activation quantization via ONNX-calibrated forward pass",
+        "url": "https://github.com/teenygrad/teenygrad/issues/194",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLn8",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxG_A",
+       "number": 240,
+       "title": "perf(riscv): map spacemit-k1/k3 capabilities to real target features (VLEN, zvfh/zvfbfmin, IME)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/240",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:57Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8uA",
+          "name": "area/teenyc",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLoY",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxmzQ",
+       "number": 251,
+       "title": "Wire activation calibration into compressed-tensors output",
+       "url": "https://github.com/teenygrad/teenygrad/issues/251",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:26Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvA6A",
+        "number": 194,
+        "title": "Static activation quantization via ONNX-calibrated forward pass",
+        "url": "https://github.com/teenygrad/teenygrad/issues/194",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLo4",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxJtg",
+       "number": 241,
+       "title": "perf(riscv): zero-copy device buffers on unified memory",
+       "url": "https://github.com/teenygrad/teenygrad/issues/241",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:47:31Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBlw",
+          "name": "topic/memory",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLpY",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxMhQ",
+       "number": 242,
+       "title": "perf(riscv): topology-aware threading (cluster pinning, X100/A100 split per op, L2-aware partitioning)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/242",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:03Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLqo",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxSXg",
+       "number": 244,
+       "title": "perf(riscv): on-the-fly int8 activation quantization and IME-friendly repacking of Q4/Q8 weights",
+       "url": "https://github.com/teenygrad/teenygrad/issues/244",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:08Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLrg",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxYfQ",
+       "number": 246,
+       "title": "perf(riscv): TCM / scratchpad-aware tiling on SpacemiT",
+       "url": "https://github.com/teenygrad/teenygrad/issues/246",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:14Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBlw",
+          "name": "topic/memory",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLr8",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLx34g",
+       "number": 257,
+       "title": "feat: mmap safetensors loading, keeping each tensor's native dtype",
+       "url": "https://github.com/teenygrad/teenygrad/issues/257",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:47:59Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD_UQ",
+          "name": "area/data",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBlw",
+          "name": "topic/memory",
+          "color": "fbca04"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLu-Jg",
+        "number": 193,
+        "title": "perf: LLM inference performance (multi-user throughput, CUDA + SpacemiT K3, 1-8B dense models)",
+        "url": "https://github.com/teenygrad/teenygrad/issues/193",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaLys",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+       "number": 195,
+       "title": "LLM inference and serving",
+       "url": "https://github.com/teenygrad/teenygrad/issues/195",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:46:10Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc45LQyE",
+        "name": "Epic",
+        "color": "PURPLE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": [
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLv4cQ"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLv-ow"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwByw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwE1Q"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwHkQ"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwK1A"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwOCA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwROw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwUgA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwXCA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwfyg"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwigw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLwoZw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLw7tA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxBgA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxPGw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxVpg"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxbPg"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxpkw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxsmQ"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxvbA"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLxyPw"
+         },
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLx07w"
+         }
+        ]
+       },
+       "subIssuesSummary": {
+        "total": 23,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL1c",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvGhg",
+       "number": 196,
+       "title": "muon_ns_xtx CUDA kernel produces incorrect results on RTX 5070 (sm_120)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/196",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:02Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBUw",
+          "name": "topic/correctness",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL10",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLv4cQ",
+       "number": 213,
+       "title": "perf: dedicated inference runtime with a static activation memory plan, replacing teeny_test::RuntimeModel in the LLM path",
+       "url": "https://github.com/teenygrad/teenygrad/issues/213",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:47Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBlw",
+          "name": "topic/memory",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL2g",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLv-ow",
+       "number": 215,
+       "title": "perf: device-resident KV cache (DeviceKvCache) with in-kernel K/V writes",
+       "url": "https://github.com/teenygrad/teenygrad/issues/215",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:53Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Cw",
+          "name": "area/kvcache",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL3M",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwByw",
+       "number": 216,
+       "title": "perf: compute RoPE cos/sin on device (or cache a full-context table) instead of rebuilding host tables each step",
+       "url": "https://github.com/teenygrad/teenygrad/issues/216",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:56Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL3c",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwE1Q",
+       "number": 217,
+       "title": "perf: dynamic or bucketed token/batch dimensions for compiled LLM steps",
+       "url": "https://github.com/teenygrad/teenygrad/issues/217",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:58Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8VQ",
+          "name": "area/compiler",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL30",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwHkQ",
+       "number": 218,
+       "title": "feat: variable-length batched attention kernels (paged decode + packed prefill)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/218",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:01Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL4Q",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvJWQ",
+       "number": 197,
+       "title": "Dedup CUDA module loads across DAG nodes referencing the same compiled kernel",
+       "url": "https://github.com/teenygrad/teenygrad/issues/197",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:05Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL4Y",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwK1A",
+       "number": 219,
+       "title": "feat: paged KV cache with a block manager",
+       "url": "https://github.com/teenygrad/teenygrad/issues/219",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:46:52Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Cw",
+          "name": "area/kvcache",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL4c",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwOCA",
+       "number": 220,
+       "title": "feat: generic decoder model builder (Llama/Qwen/Gemma/Mistral) plus GGUF loading",
+       "url": "https://github.com/teenygrad/teenygrad/issues/220",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:46:54Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD_UQ",
+          "name": "area/data",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL48",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwROw",
+       "number": 221,
+       "title": "feat: batched device-side sampling (temperature, top-k, top-p, min-p, penalties)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/221",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:09Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL5Q",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwUgA",
+       "number": 222,
+       "title": "feat: cross-request prefix sharing on the paged KV (block hashing or radix tree)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/222",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:12Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Cw",
+          "name": "area/kvcache",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL5o",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwXCA",
+       "number": 223,
+       "title": "feat: continuous batching scheduler with chunked prefill",
+       "url": "https://github.com/teenygrad/teenygrad/issues/223",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:14Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL54",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvL5A",
+       "number": 198,
+       "title": "acos/asin/atan compile to CUDA libdevice extern calls on every target; RISC-V fails LLVM IR translation",
+       "url": "https://github.com/teenygrad/teenygrad/issues/198",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:07Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8uA",
+          "name": "area/teenyc",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL7Y",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvO7w",
+       "number": 199,
+       "title": "RISC-V row-wise reductions and softmax return NaN under QEMU",
+       "url": "https://github.com/teenygrad/teenygrad/issues/199",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:10Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBUw",
+          "name": "topic/correctness",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL8U",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvRtA",
+       "number": 200,
+       "title": "RISC-V kernel .so calls libm without listing it as a dependency",
+       "url": "https://github.com/teenygrad/teenygrad/issues/200",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:13Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8VQ",
+          "name": "area/compiler",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaL-A",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvUVw",
+       "number": 201,
+       "title": "refactor: builder API for compiler and CompilerOptions, replacing positional flags in compile_kernel",
+       "url": "https://github.com/teenygrad/teenygrad/issues/201",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:15Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8VQ",
+          "name": "area/compiler",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMAo",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwfyg",
+       "number": 226,
+       "title": "feat: speculative decoding (n-gram / prompt lookup first, then draft model / EAGLE)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/226",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:22Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMEU",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwigw",
+       "number": 227,
+       "title": "feat: quantized KV cache (q8 / fp8) with dequantization inside attention",
+       "url": "https://github.com/teenygrad/teenygrad/issues/227",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:24Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Cw",
+          "name": "area/kvcache",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMFc",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvXUQ",
+       "number": 202,
+       "title": "refactor: align emit_bin and emit_asm semantics across CUDA and RISC-V backends (asm=PTX, bin=SASS)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/202",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:18Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8VQ",
+          "name": "area/compiler",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMGM",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLwoZw",
+       "number": 229,
+       "title": "feat: quantized-weight inference (W8A16, grouped W4A16, GGUF Q8_0/Q4_K) with dequantization inside the matmul",
+       "url": "https://github.com/teenygrad/teenygrad/issues/229",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:47:09Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Pg",
+          "name": "area/quant",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD_UQ",
+          "name": "area/data",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMG4",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLw7tA",
+       "number": 236,
+       "title": "feat(cuda): multi-GPU tensor parallelism (later)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/236",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:44:47Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMHs",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxBgA",
+       "number": 238,
+       "title": "perf(cuda): tiled FlashAttention-2 for prefill and flash-decoding (split-KV) for long-context decode",
+       "url": "https://github.com/teenygrad/teenygrad/issues/238",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:47:25Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMIA",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxPGw",
+       "number": 243,
+       "title": "perf(riscv): measure and tune batched decode on the K3",
+       "url": "https://github.com/teenygrad/teenygrad/issues/243",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:05Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD--g",
+          "name": "area/bench",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECrA",
+          "name": "priority/low",
+          "color": "c2e0c6"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMIc",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxVpg",
+       "number": 245,
+       "title": "perf: move per-step host work off the model worker hot path",
+       "url": "https://github.com/teenygrad/teenygrad/issues/245",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:47:38Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEAdg",
+          "name": "backend/riscv",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMIk",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvapQ",
+       "number": 203,
+       "title": "refactor(core): remove reachable panics from teeny-core's public API",
+       "url": "https://github.com/teenygrad/teenygrad/issues/203",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:21Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8Bg",
+          "name": "area/core",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyECRA",
+          "name": "priority/medium",
+          "color": "d93f0b"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMIw",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxbPg",
+       "number": 247,
+       "title": "feat: DSpark speculative decoding (semi-autoregressive drafter + confidence-scheduled verification)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/247",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:16Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMJM",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxpkw",
+       "number": 252,
+       "title": "feat: CPU+GPU split for models bigger than the GPU (MoE experts on the CPU)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/252",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:29Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBlw",
+          "name": "topic/memory",
+          "color": "fbca04"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMJg",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxsmQ",
+       "number": 253,
+       "title": "feat: context shift when a conversation outgrows the KV cache",
+       "url": "https://github.com/teenygrad/teenygrad/issues/253",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:31Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Cw",
+          "name": "area/kvcache",
+          "color": "1d76db"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMKs",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvduQ",
+       "number": 204,
+       "title": "bug: BatchNorm2d in training normalises with running statistics, not batch statistics",
+       "url": "https://github.com/teenygrad/teenygrad/issues/204",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:24Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8Bg",
+          "name": "area/core",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBUw",
+          "name": "topic/correctness",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMNA",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLvgew",
+       "number": 205,
+       "title": "fix(kernels): global pools and cumsum/cumprod use a fixed BLOCK_INNER=1024, so wider rows are reduced over their first 1024 elements",
+       "url": "https://github.com/teenygrad/teenygrad/issues/205",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:43:26Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBUw",
+          "name": "topic/correctness",
+          "color": "fbca04"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEB2Q",
+          "name": "priority/high",
+          "color": "b60205"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMO4",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxvbA",
+       "number": 254,
+       "title": "feat: reuse cached chunks after the first difference in a prompt",
+       "url": "https://github.com/teenygrad/teenygrad/issues/254",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:47:54Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Cw",
+          "name": "area/kvcache",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBGw",
+          "name": "topic/perf",
+          "color": "fbca04"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMQU",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLxyPw",
+       "number": 255,
+       "title": "feat: host-RAM cache of recent prompts' KV, beyond the active conversation",
+       "url": "https://github.com/teenygrad/teenygrad/issues/255",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:47:56Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Cw",
+          "name": "area/kvcache",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEBlw",
+          "name": "topic/memory",
+          "color": "fbca04"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaMS8",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLx07w",
+       "number": 256,
+       "title": "feat: save and restore a KV cache on disk",
+       "url": "https://github.com/teenygrad/teenygrad/issues/256",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:39Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9zw",
+          "name": "area/llm",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD-Cw",
+          "name": "area/kvcache",
+          "color": "1d76db"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLvD7Q",
+        "number": 195,
+        "title": "LLM inference and serving",
+        "url": "https://github.com/teenygrad/teenygrad/issues/195",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc45LQyE",
+         "name": "Epic",
+         "color": "PURPLE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaNv0",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLx61A",
+       "number": 258,
+       "title": "Add tests for each x86 CPU config we support (FMA, AVX-512, VNNI, AMX)",
+       "url": "https://github.com/teenygrad/teenygrad/issues/258",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:44Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAR",
+        "name": "Task",
+        "color": "YELLOW"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9HA",
+          "name": "area/kernels",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEA1g",
+          "name": "backend/x86",
+          "color": "0e8a16"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaNxQ",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLx9NA",
+       "number": 259,
+       "title": "capture_graph crashes when another thread uses CUDA during the capture",
+       "url": "https://github.com/teenygrad/teenygrad/issues/259",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:48:03Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAV",
+        "name": "Bug",
+        "color": "RED"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD9eQ",
+          "name": "area/runtime",
+          "color": "1d76db"
+         },
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyEACw",
+          "name": "backend/cuda",
+          "color": "0e8a16"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaNyo",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLyAVA",
+       "number": 260,
+       "title": "PyTorch Inductor backend support: run torch.compile models on teenygrad",
+       "url": "https://github.com/teenygrad/teenygrad/issues/260",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:49Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": [
+         {
+          "id": "LA_kwDOOH-Ihs8AAAADGyD8VQ",
+          "name": "area/compiler",
+          "color": "1d76db"
+         }
+        ]
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaN0U",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLyC2A",
+       "number": 261,
+       "title": "Add teeny-ocr module",
+       "url": "https://github.com/teenygrad/teenygrad/issues/261",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:52Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": null,
+       "subIssues": {
+        "nodes": [
+         {
+          "id": "I_kwDOOH-Ihs8AAAABlLyFbg"
+         }
+        ]
+       },
+       "subIssuesSummary": {
+        "total": 1,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     },
+     {
+      "id": "PVTI_lADOCF3UHc4BukNqzhOaN2Y",
+      "type": "ISSUE",
+      "fieldValues": {
+       "nodes": [
+        {},
+        {},
+        {
+         "optionId": "0685ae6d",
+         "field": {
+          "id": "PVTSSF_lADOCF3UHc4BukNqzhsoHQA"
+         }
+        }
+       ]
+      },
+      "content": {
+       "id": "I_kwDOOH-Ihs8AAAABlLyFbg",
+       "number": 262,
+       "title": "Add TeleOCR open model support",
+       "url": "https://github.com/teenygrad/teenygrad/issues/262",
+       "state": "OPEN",
+       "stateReason": null,
+       "updatedAt": "2026-12-04T10:45:54Z",
+       "repository": {
+        "id": "R_kgDOOH-Ihg",
+        "nameWithOwner": "teenygrad/teenygrad"
+       },
+       "issueType": {
+        "id": "IT_kwDOCF3UHc4BMXAW",
+        "name": "Feature",
+        "color": "BLUE"
+       },
+       "labels": {
+        "nodes": []
+       },
+       "assignees": {
+        "nodes": []
+       },
+       "parent": {
+        "id": "I_kwDOOH-Ihs8AAAABlLyC2A",
+        "number": 261,
+        "title": "Add teeny-ocr module",
+        "url": "https://github.com/teenygrad/teenygrad/issues/261",
+        "state": "OPEN",
+        "repository": {
+         "nameWithOwner": "teenygrad/teenygrad"
+        },
+        "issueType": {
+         "id": "IT_kwDOCF3UHc4BMXAW",
+         "name": "Feature",
+         "color": "BLUE"
+        }
+       },
+       "subIssues": {
+        "nodes": []
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

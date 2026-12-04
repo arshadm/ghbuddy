@@ -113,7 +113,7 @@ impl GitHub {
         Ok(v["data"].take())
     }
 
-    async fn graphql(&self, query: &str, variables: Value) -> Result<Value> {
+    pub(crate) async fn graphql(&self, query: &str, variables: Value) -> Result<Value> {
         let body = json!({ "query": query, "variables": variables });
         let res = self.send(|c| c.post(format!("{API}/graphql")).json(&body)).await?;
         let mut v: Value = res.json().await?;
