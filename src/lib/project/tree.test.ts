@@ -72,7 +72,7 @@ describe('buildSections', () => {
 		const items = [item(a), item(b, 's1'), item(p), item(c)];
 		let s = build(items);
 		expect(view(sec(s, 'backlog'))).toEqual(['P~', '  C']);
-		expect(sec(s, 'backlog').rows[0].ghost).toEqual({ hidden: true });
+		expect(sec(s, 'backlog').rows[0].ghost).toEqual({ hidden: 'closed' });
 		expect(sec(s, 'backlog')).toMatchObject({ planned: 3, closed: 2, shown: 1 });
 		expect(view(sec(s, 'sprint:s1'))).toEqual(['B']);
 		s = build(items, { showClosed: true });
@@ -83,6 +83,7 @@ describe('buildSections', () => {
 		const e = issue('E'), a = issue('A'), b = issue('B');
 		link(e, a, b);
 		const s = build([item(e), item(a), item(b)], { match: (i) => i.issue.id === 'A' });
+		expect(s[s.length - 1].rows.find((r) => r.id === 'E')?.ghost ?? sec(s, 'backlog').rows[0].ghost).toEqual({ hidden: 'filtered' });
 		expect(view(sec(s, 'backlog'))).toEqual(['E~', '  A']);
 		expect(sec(s, 'backlog').shown).toBe(1);
 	});

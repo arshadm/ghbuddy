@@ -28,6 +28,7 @@
 		onplan,
 		oncreate,
 		pending = [],
+		match = null,
 	}: {
 		data: ProjectData;
 		r: Resolved;
@@ -41,6 +42,8 @@
 		/** Create an issue (spec §4.4); resolves to its id, or null. */
 		oncreate: (n: NewIssue) => Promise<string | null>;
 		pending?: Pending[];
+		/** The filter (spec §4.6): matching rows show, their ancestors as ghosts. */
+		match?: ((item: import('#lib/project/types.js').Item) => boolean) | null;
 	} = $props();
 
 	// ---- Quick create: "+ New issue" in a header, or "Add sub-issue" (menu, s).
@@ -86,6 +89,7 @@
 			iterations: r.sprint?.iterations ?? [],
 			today,
 			showClosed: prefs.showClosed ?? false,
+			match: match ?? undefined,
 			collapsed,
 		}),
 	);
@@ -118,7 +122,7 @@
 	function ghostNote(row: Row): string {
 		const g = row.ghost!;
 		if ('outside' in g) return 'not in this project';
-		if ('hidden' in g) return 'closed';
+		if ('hidden' in g) return g.hidden === 'closed' ? 'closed' : 'filtered out';
 		return `in ${sectionName(g.section)}`;
 	}
 	const statusName = (row: Row) => {
@@ -329,6 +333,7 @@
 
 {#snippet header(s: Section)}
 	{@const open = isOpen(s)}
+	{@const count = s.group === 'backlog' && !prefs.showClosed ? s.planned - s.closed : s.planned}
 	{@const it = s.iteration}
 	<div class="group/header flex items-center">
 	<button
@@ -346,7 +351,7 @@
 			<span class="text-sm text-muted">{sprintRange(it)}{s.group === 'current' || s.group === 'upcoming' ? ` · ${sprintWhen(it, today)}` : ''}</span>
 		{/if}
 		<span class="ml-auto flex items-center gap-3 text-xs text-muted">
-			<span>{s.group === 'backlog' ? s.planned - s.closed : s.planned} issue{(s.group === 'backlog' ? s.planned - s.closed : s.planned) === 1 ? '' : 's'}{s.group !== 'backlog' && s.closed ? ` · ${s.closed} done` : ''}</span>
+			<span>{match ? `${s.shown} of ${count}` : count} issue{count === 1 ? '' : 's'}{s.group !== 'backlog' && s.closed ? ` · ${s.closed} done` : ''}</span>
 			{#if s.group !== 'backlog' && s.planned}
 				<span class="h-1.5 w-20 overflow-hidden rounded-full bg-line" title="{s.closed} of {s.planned} closed">
 					<span class="block h-full bg-ok" style="width: {(s.closed / s.planned) * 100}%"></span>
@@ -456,7 +461,7 @@
 					{/each}
 				</div>
 			{:else}
-				<p class="px-11 pb-3 text-sm text-muted">{s.group === 'backlog' ? 'The backlog is empty.' : 'Nothing planned yet.'}</p>
+				<p class="px-11 pb-3 text-sm text-muted">{match && s.planned ? 'No issues here match the filter.' : s.group === 'backlog' ? 'The backlog is empty.' : 'Nothing planned yet.'}</p>
 			{/if}
 		{/if}
 	</section>

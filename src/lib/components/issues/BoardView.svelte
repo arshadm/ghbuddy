@@ -22,6 +22,7 @@
 		selected,
 		onselect,
 		onplan,
+		match = null,
 	}: {
 		data: ProjectData;
 		r: Resolved;
@@ -31,6 +32,8 @@
 		selected: string | null;
 		onselect: (issueId: string | null) => void;
 		onplan: (plan: Plan) => void;
+		/** The filter (spec §4.6): only matching cards show. */
+		match?: ((item: Item) => boolean) | null;
 	} = $props();
 
 	const iterations = $derived(r.sprint?.iterations ?? []);
@@ -43,7 +46,11 @@
 		setProjectPrefs(projectKey, { boardSprint: id === automatic?.id ? undefined : id });
 	}
 
-	const columns = $derived(r.sprint && r.status && sprint ? boardColumns(data.items, r.sprint.id, sprint.id, r.status, r.roles) : []);
+	const allColumns = $derived(r.sprint && r.status && sprint ? boardColumns(data.items, r.sprint.id, sprint.id, r.status, r.roles) : []);
+	/** Per column, how many cards there are before filtering ("2 of 5"). */
+	const unfiltered = $derived(new Map(allColumns.map((c) => [c.optionId, c.cards.length])));
+	const columns = $derived(match ? allColumns.map((c) => ({ ...c, cards: c.cards.filter((x) => match(x.item)) })) : allColumns);
+	const colCount = (c: { optionId: string; cards: unknown[] }) => (match ? `${c.cards.length} of ${unfiltered.get(c.optionId) ?? 0}` : String(c.cards.length));
 	const byIssue = $derived(indexByIssue(data.items));
 	const position = $derived(new Map(data.items.map((i, n) => [i.issue.id, n])));
 	const total = $derived(columns.reduce((n, c) => n + c.cards.length, 0));
@@ -233,7 +240,7 @@
 		ondragover={(e) => onDragOver(e, lane, col.optionId)}
 		ondrop={onDrop}
 	>
-		{#each col.cards as c (c.item.id)}{@render card(c, lane)}{:else}<p class="py-4 text-center text-xs text-muted">{fill ? 'Nothing here' : ''}</p>{/each}
+		{#each col.cards as c (c.item.id)}{@render card(c, lane)}{:else}<p class="py-4 text-center text-xs text-muted">{fill ? (match && unfiltered.get(col.optionId) ? 'None match the filter' : 'Nothing here') : ''}</p>{/each}
 	</div>
 {/snippet}
 
@@ -252,7 +259,7 @@
 				{/each}
 			</select>
 			{#if sprint.id === groups.current?.id}<span class="rounded-full bg-accent/15 px-2 text-xs font-medium text-accent">Current</span>{/if}
-			<span class="text-muted">{sprintRange(sprint)} · {sprintWhen(sprint, today)} · {total} issue{total === 1 ? '' : 's'}</span>
+			<span class="text-muted">{sprintRange(sprint)} · {sprintWhen(sprint, today)} · {match ? `${total} of ${allColumns.reduce((n, c) => n + c.cards.length, 0)}` : total} issue{total === 1 ? '' : 's'}</span>
 			<div class="ml-auto flex items-center gap-1 text-xs" role="group" aria-label="Swimlanes">
 				<span class="mr-1 text-muted">Swimlanes</span>
 				{#each [['none', 'None'], ['epic', 'Epic']] as [v, label] (v)}
@@ -275,7 +282,7 @@
 					<section class="flex w-72 shrink-0 flex-col rounded-lg border border-line bg-panel" aria-label={col.name}>
 						<header class="flex items-center gap-2 px-3 pt-2 text-sm font-semibold">
 							{col.name}
-							<span class="rounded-full bg-bg px-1.5 text-xs font-normal text-muted">{col.cards.length}</span>
+							<span class="rounded-full bg-bg px-1.5 text-xs font-normal text-muted">{colCount(col)}</span>
 						</header>
 						{@render column(col, lanes[0], true)}
 					</section>
@@ -286,7 +293,7 @@
 				<div class="sticky top-0 z-10 flex gap-3 bg-bg pt-3 pb-1">
 					{#each columns as col (col.optionId)}
 						<div class="flex w-72 shrink-0 items-center gap-2 px-3 text-sm font-semibold">
-							{col.name}<span class="rounded-full bg-panel px-1.5 text-xs font-normal text-muted">{col.cards.length}</span>
+							{col.name}<span class="rounded-full bg-panel px-1.5 text-xs font-normal text-muted">{colCount(col)}</span>
 						</div>
 					{/each}
 				</div>

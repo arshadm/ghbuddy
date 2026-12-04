@@ -10,7 +10,8 @@ export type SectionKey = 'backlog' | `sprint:${string}`;
 export type SectionGroup = 'current' | 'upcoming' | 'backlog' | 'past';
 
 /** Why a row is a ghost: planned in another section, hidden here, or not in the project. */
-export type Ghost = { section: SectionKey } | { hidden: true } | { outside: true };
+/** Why a row is faded: planned elsewhere, hidden here (closed, or not matching the filter), or not in the project. */
+export type Ghost = { section: SectionKey } | { hidden: 'closed' | 'filtered' } | { outside: true };
 
 export type Row = {
 	/** Unique within the section (also the collapse key's row part). */
@@ -142,7 +143,7 @@ export function buildSections(input: TreeInput): Section[] {
 			if (!real.has(id)) {
 				if (!n.item) ghost = { outside: true };
 				else if (where.get(id) !== key) ghost = { section: where.get(id)! };
-				else ghost = { hidden: true };
+				else ghost = { hidden: isClosed(n.item) && key === 'backlog' && !showClosed ? 'closed' : 'filtered' };
 			}
 			rows.push({ key: id, id, item: n.item, ref: n.ref, ghost, depth, hasChildren: n.children.length > 0, collapsed: isCollapsed });
 			for (const c of n.children) walk(c, depth + 1, !isCollapsed);

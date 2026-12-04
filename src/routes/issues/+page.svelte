@@ -3,7 +3,11 @@
 <script lang="ts">
 	import { errorText, projects } from '#lib/api.js';
 	import BoardView from '#lib/components/issues/BoardView.svelte';
+	import FilterBar from '#lib/components/issues/FilterBar.svelte';
 	import IssuePanel from '#lib/components/issues/IssuePanel.svelte';
+	import { matcher, noteHidden } from '#lib/project/filter.js';
+	import type { Plan } from '#lib/project/plan.js';
+	import { session as auth } from '#lib/session.svelte.js';
 	import SprintsView from '#lib/components/issues/SprintsView.svelte';
 	import UndoToast from '#lib/components/issues/UndoToast.svelte';
 	import { ProjectSession } from '#lib/project/session.svelte.js';
@@ -78,6 +82,11 @@
 	}
 	const setTab = (t: 'sprints' | 'board') => key && setProjectPrefs(key, { tab: t });
 
+	// Filters (spec §4.6): one matcher for both views; moves note issues it hides.
+	const me = $derived(auth.viewer?.login ?? null);
+	const match = $derived(r ? matcher(prefs.filters, { me, priorityPrefix: r.priorityPrefix }) : null);
+	const plan = (p: Plan) => data && project.run(noteHidden(p, data, match));
+
 	// The detail panel's width: drag its edge (or arrow keys on it), saved.
 	const PANEL_MIN = 320;
 	const clampPanel = (w: number) => Math.round(Math.min(Math.max(w, PANEL_MIN), Math.max(PANEL_MIN, window.innerWidth * 0.6)));
@@ -135,14 +144,18 @@
 					{label}
 				</button>
 			{/each}
-			{#if tab === 'sprints'}
-				<label class="ml-auto flex items-center gap-1.5 text-xs text-muted">
-					<input type="checkbox" checked={prefs.showClosed ?? false} onchange={() => setProjectPrefs(key, { showClosed: !prefs.showClosed || undefined })} />
-					Show closed in backlog
-				</label>
-			{/if}
 		</div>
 
+		{#if data && r}
+			<FilterBar {data} filters={prefs.filters ?? {}} priorityPrefix={r.priorityPrefix} {me} onchange={(f) => setProjectPrefs(key, { filters: Object.keys(f).length ? f : undefined })}>
+				{#if tab === 'sprints'}
+					<label class="ml-2 flex items-center gap-1.5 text-muted">
+						<input type="checkbox" checked={prefs.showClosed ?? false} onchange={() => setProjectPrefs(key, { showClosed: !prefs.showClosed || undefined })} />
+						Show closed in backlog
+					</label>
+				{/if}
+			</FilterBar>
+		{/if}
 		{#if error}
 			<p class="m-6 rounded-md border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad">{error}</p>
 		{/if}
@@ -166,12 +179,13 @@
 							{today}
 							{selected}
 							onselect={(id) => (selected = id)}
-							onplan={(p) => project.run(p)}
+							onplan={plan}
+							{match}
 							oncreate={(n) => project.create(n, r)}
 							pending={project.pending}
 						/>
 					{:else}
-						<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
+						<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} {match} onselect={(id) => (selected = id)} onplan={plan} />
 					{/if}
 				</div>
 				{#if selected}

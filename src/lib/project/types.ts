@@ -79,6 +79,7 @@ export type ProjectPrefs = {
 	sectionOpen?: Record<string, boolean>;
 	/** Sprints view: list closed issues in the backlog too. */
 	showClosed?: boolean;
+	filters?: Filters;
 };
 
 /** "owner/number": how settings name a project. */
@@ -108,3 +109,17 @@ export type Step = { op: Op; undo: Op; undoAlso?: Op[] };
 
 /** The ops that undo a step, in order. */
 export const undoOps = (s: Step): Op[] => [s.undo, ...(s.undoAlso ?? [])];
+
+/** The filter bar (spec §4.6), remembered per project. Empty or missing = no filter. */
+export type Filters = {
+	/** "#123", or words that must all be in the title. */
+	q?: string;
+	/** Issue type names; "" = no type. */
+	types?: string[];
+	/** Label names; an issue must have all of them. */
+	labels?: string[];
+	/** "me", "none" (unassigned), or a login. */
+	assignee?: string;
+	/** Priority suffixes ("high"); "" = no priority. */
+	priorities?: string[];
+};
