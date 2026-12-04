@@ -4,10 +4,12 @@
 	import { errorText, projects } from '#lib/api.js';
 	import BoardView from '#lib/components/issues/BoardView.svelte';
 	import SprintsView from '#lib/components/issues/SprintsView.svelte';
+	import UndoToast from '#lib/components/issues/UndoToast.svelte';
+	import { ProjectSession } from '#lib/project/session.svelte.js';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { resolve } from '#lib/project/roles.js';
 	import { localToday } from '#lib/project/sprints.js';
-	import { parseProjectKey, type ProjectData } from '#lib/project/types.js';
+	import { parseProjectKey } from '#lib/project/types.js';
 	import { refresh } from '#lib/refresh.svelte.js';
 	import { saveSetting, setProjectPrefs, settings } from '#lib/settings.svelte.js';
 
@@ -15,8 +17,9 @@
 	const prefs = $derived(key ? (settings.projectPrefs[key] ?? {}) : {});
 	const tab = $derived(prefs.tab ?? 'sprints');
 
-	// Large and replaced whole on load: raw state.
-	let data = $state.raw<ProjectData | null>(null);
+	/** The loaded project and changes to it. */
+	const project = new ProjectSession();
+	const data = $derived(project.data);
 	let loading = $state(false);
 	let error = $state('');
 	let updated = $state<Date | null>(null);
@@ -33,7 +36,7 @@
 		try {
 			const d = await projects.load(p.owner, p.number);
 			if (loadingFor !== k) return;
-			data = d;
+			project.data = d;
 			error = '';
 			updated = new Date();
 			today = localToday();
@@ -56,7 +59,8 @@
 	$effect(() => {
 		if (key !== shownKey) {
 			shownKey = key;
-			data = null;
+			project.data = null;
+			project.dismiss();
 			selected = null;
 			error = '';
 		}
@@ -112,7 +116,7 @@
 		{/if}
 		{#if data && r}
 			{#if tab === 'sprints'}
-				<SprintsView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} />
+				<SprintsView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} onplan={(p) => project.run(p)} />
 			{:else}
 				<BoardView {data} {r} {prefs} projectKey={key} {today} {selected} onselect={(id) => (selected = id)} />
 			{/if}
@@ -121,3 +125,5 @@
 		{/if}
 	{/if}
 </div>
+
+<UndoToast session={project} />

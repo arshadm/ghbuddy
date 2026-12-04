@@ -545,7 +545,163 @@ pub async fn load(gh: &GitHub, owner: &str, number: u64) -> Result<ProjectData> 
     })
 }
 
+// ---------------------------------------------------------------- writes
+
+/// One change to GitHub (spec §6.1). A user action is a list of these, sent as one
+/// request of aliased mutations, run by GitHub in order.
+#[derive(Debug, Deserialize, Clone, PartialEq)]
+#[serde(tag = "op", rename_all = "camelCase", rename_all_fields = "camelCase")]
+pub enum Op {
+    SetSprint { item_id: String, field_id: String, iteration_id: String },
+    SetStatus { item_id: String, field_id: String, option_id: String },
+    ClearField { item_id: String, field_id: String },
+    Position { item_id: String, after_id: Option<String> },
+    Close { issue_id: String, reason: String },
+    Reopen { issue_id: String },
+    SetParent { parent_id: String, child_id: String },
+    RemoveParent { parent_id: String, child_id: String },
+    ReorderSub { parent_id: String, child_id: String, after_id: Option<String>, before_id: Option<String> },
+}
+
+#[derive(Debug, Serialize, PartialEq)]
+pub struct OpResult {
+    pub ok: bool,
+    pub error: Option<String>,
+}
+
+/// Ops per request: GitHub limits mutations per request and per minute.
+const BATCH: usize = 50;
+
+/// A GitHub node id (letters, digits, `_`, `-`, `=`).
+fn node_id(s: &str) -> Result<&str> {
+    let ok = !s.is_empty() && s.len() <= 100 && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '='));
+    if ok { Ok(s) } else { Err(Error(format!("Not a GitHub id: {s:?}"))) }
+}
+
+/// The mutation field, its input type and input for one op.
+fn mutation(project_id: &str, op: &Op) -> Result<(&'static str, &'static str, Value)> {
+    let p = node_id(project_id)?;
+    Ok(match op {
+        Op::SetSprint { item_id, field_id, iteration_id } => (
+            "updateProjectV2ItemFieldValue",
+            "UpdateProjectV2ItemFieldValueInput",
+            json!({ "projectId": p, "itemId": node_id(item_id)?, "fieldId": node_id(field_id)?, "value": { "iterationId": node_id(iteration_id)? } }),
+        ),
+        Op::SetStatus { item_id, field_id, option_id } => (
+            "updateProjectV2ItemFieldValue",
+            "UpdateProjectV2ItemFieldValueInput",
+            json!({ "projectId": p, "itemId": node_id(item_id)?, "fieldId": node_id(field_id)?, "value": { "singleSelectOptionId": node_id(option_id)? } }),
+        ),
+        Op::ClearField { item_id, field_id } => (
+            "clearProjectV2ItemFieldValue",
+            "ClearProjectV2ItemFieldValueInput",
+            json!({ "projectId": p, "itemId": node_id(item_id)?, "fieldId": node_id(field_id)? }),
+        ),
+        Op::Position { item_id, after_id } => (
+            "updateProjectV2ItemPosition",
+            "UpdateProjectV2ItemPositionInput",
+            json!({ "projectId": p, "itemId": node_id(item_id)?, "afterId": after_id.as_deref().map(node_id).transpose()? }),
+        ),
+        Op::Close { issue_id, reason } => {
+            if !matches!(reason.as_str(), "COMPLETED" | "NOT_PLANNED" | "DUPLICATE") {
+                return Err(Error(format!("Not a close reason: {reason:?}")));
+            }
+            ("closeIssue", "CloseIssueInput", json!({ "issueId": node_id(issue_id)?, "stateReason": reason }))
+        }
+        Op::Reopen { issue_id } => ("reopenIssue", "ReopenIssueInput", json!({ "issueId": node_id(issue_id)? })),
+        Op::SetParent { parent_id, child_id } => (
+            "addSubIssue",
+            "AddSubIssueInput",
+            json!({ "issueId": node_id(parent_id)?, "subIssueId": node_id(child_id)?, "replaceParent": true }),
+        ),
+        Op::RemoveParent { parent_id, child_id } => {
+            ("removeSubIssue", "RemoveSubIssueInput", json!({ "issueId": node_id(parent_id)?, "subIssueId": node_id(child_id)? }))
+        }
+        Op::ReorderSub { parent_id, child_id, after_id, before_id } => {
+            let mut input = json!({ "issueId": node_id(parent_id)?, "subIssueId": node_id(child_id)? });
+            if let Some(a) = after_id {
+                input["afterId"] = json!(node_id(a)?);
+            } else if let Some(b) = before_id {
+                input["beforeId"] = json!(node_id(b)?);
+            } else {
+                return Err(Error("Reordering a sub-issue needs afterId or beforeId".into()));
+            }
+            ("reprioritizeSubIssue", "ReprioritizeSubIssueInput", input)
+        }
+    })
+}
+
+/// One request's document and variables: `m0: field(input: $i0) { clientMutationId } …`.
+fn batch_document(project_id: &str, ops: &[Op]) -> Result<(String, Value)> {
+    let mut params = Vec::new();
+    let mut fields = Vec::new();
+    let mut vars = serde_json::Map::new();
+    for (n, op) in ops.iter().enumerate() {
+        let (field, input_type, input) = mutation(project_id, op)?;
+        params.push(format!("$i{n}: {input_type}!"));
+        fields.push(format!("m{n}: {field}(input: $i{n}) {{ clientMutationId }}"));
+        vars.insert(format!("i{n}"), input);
+    }
+    Ok((format!("mutation({}) {{\n  {}\n}}", params.join(", "), fields.join("\n  ")), Value::Object(vars)))
+}
+
+/// Per-op results from one answer: an op failed if an error's path starts with its alias.
+fn batch_results(n: usize, answer: &Value) -> Vec<OpResult> {
+    let errors = answer["errors"].as_array().cloned().unwrap_or_default();
+    (0..n)
+        .map(|i| {
+            let alias = format!("m{i}");
+            let msgs: Vec<String> = errors
+                .iter()
+                .filter(|e| e["path"].get(0).and_then(Value::as_str) == Some(alias.as_str()))
+                .filter_map(|e| e["message"].as_str().map(str::to_string))
+                .collect();
+            let ran = !answer["data"][&alias].is_null();
+            if msgs.is_empty() && ran {
+                OpResult { ok: true, error: None }
+            } else {
+                // No per-alias error but no data: the whole request failed (e.g. a query error).
+                let general: Vec<String> = errors
+                    .iter()
+                    .filter(|e| e["path"].is_null())
+                    .filter_map(|e| e["message"].as_str().map(str::to_string))
+                    .collect();
+                let m = if msgs.is_empty() { general } else { msgs };
+                OpResult { ok: false, error: Some(if m.is_empty() { "GitHub didn't apply this change".into() } else { m.join("; ") }) }
+            }
+        })
+        .collect()
+}
+
+/// Apply ops in order, BATCH per request; a request that fails as a whole stops
+/// the rest (later ops are reported as not sent). GitHub runs every op of a
+/// request even when an earlier one fails, so results are per op.
+pub async fn apply(gh: &GitHub, project_id: &str, ops: &[Op]) -> Result<Vec<OpResult>> {
+    // Validate everything before sending anything.
+    for op in ops {
+        mutation(project_id, op)?;
+    }
+    let mut out = Vec::with_capacity(ops.len());
+    for chunk in ops.chunks(BATCH) {
+        let (doc, vars) = batch_document(project_id, chunk)?;
+        match gh.graphql_full(&doc, vars).await {
+            Ok(answer) => out.extend(batch_results(chunk.len(), &answer)),
+            Err(e) => {
+                let n = ops.len() - out.len();
+                out.extend((0..n).map(|i| OpResult { ok: false, error: Some(if i < chunk.len() { e.0.clone() } else { "Not sent".into() }) }));
+                break;
+            }
+        }
+    }
+    Ok(out)
+}
+
 // ---------------------------------------------------------------- commands
+
+#[tauri::command]
+pub async fn project_apply(gh: State<'_, GitHub>, project_id: String, ops: Vec<Op>) -> Result<Vec<OpResult>> {
+    apply(&gh, &project_id, &ops).await
+}
 
 #[tauri::command]
 pub async fn projects_list(gh: State<'_, GitHub>, owners: Vec<String>) -> Result<Vec<ProjectSummary>> {
@@ -564,6 +720,59 @@ mod tests {
     fn fixture(name: &str) -> Value {
         let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn ops_parse_from_the_frontend_shape() {
+        let ops: Vec<Op> = serde_json::from_value(json!([
+            { "op": "setSprint", "itemId": "PVTI_1", "fieldId": "F", "iterationId": "abc1" },
+            { "op": "position", "itemId": "PVTI_1", "afterId": null },
+            { "op": "close", "issueId": "I_1", "reason": "COMPLETED" },
+            { "op": "reorderSub", "parentId": "I_p", "childId": "I_c", "afterId": "I_a", "beforeId": null }
+        ]))
+        .unwrap();
+        assert_eq!(ops[1], Op::Position { item_id: "PVTI_1".into(), after_id: None });
+        assert_eq!(ops.len(), 4);
+    }
+
+    #[test]
+    fn batch_document_uses_variables() {
+        let ops = vec![
+            Op::SetSprint { item_id: "PVTI_1".into(), field_id: "F".into(), iteration_id: "it1".into() },
+            Op::ClearField { item_id: "PVTI_1".into(), field_id: "S".into() },
+            Op::Position { item_id: "PVTI_1".into(), after_id: Some("PVTI_0".into()) },
+        ];
+        let (doc, vars) = batch_document("PVT_x", &ops).unwrap();
+        assert!(doc.starts_with("mutation($i0: UpdateProjectV2ItemFieldValueInput!, $i1: ClearProjectV2ItemFieldValueInput!, $i2: UpdateProjectV2ItemPositionInput!)"));
+        assert!(doc.contains("m2: updateProjectV2ItemPosition(input: $i2) { clientMutationId }"));
+        assert_eq!(vars["i0"]["value"]["iterationId"], "it1");
+        assert_eq!(vars["i2"]["afterId"], "PVTI_0");
+        // Ids are never put in the document itself.
+        assert!(!doc.contains("PVTI_1"));
+    }
+
+    #[test]
+    fn rejects_bad_ids_and_reasons() {
+        let bad = Op::SetStatus { item_id: "x\") { evil }".into(), field_id: "F".into(), option_id: "o".into() };
+        assert!(mutation("PVT_x", &bad).is_err());
+        assert!(mutation("PVT_x", &Op::Close { issue_id: "I".into(), reason: "WONTFIX".into() }).is_err());
+        assert!(mutation("PVT x", &Op::Reopen { issue_id: "I".into() }).is_err());
+        assert!(mutation("P", &Op::ReorderSub { parent_id: "a".into(), child_id: "b".into(), after_id: None, before_id: None }).is_err());
+    }
+
+    #[test]
+    fn per_op_results() {
+        let answer = json!({
+            "data": { "m0": { "clientMutationId": null }, "m1": null, "m2": { "clientMutationId": null } },
+            "errors": [{ "path": ["m1"], "message": "Could not resolve to a node with the global id of 'PVTI_gone'" }]
+        });
+        let r = batch_results(3, &answer);
+        assert_eq!(r[0], OpResult { ok: true, error: None });
+        assert!(!r[1].ok && r[1].error.as_deref().unwrap().contains("PVTI_gone"));
+        assert!(r[2].ok, "GitHub runs later ops after a failure");
+        // A request-level error (no data) fails every op with its message.
+        let all = batch_results(2, &json!({ "data": null, "errors": [{ "message": "Something went wrong" }] }));
+        assert!(all.iter().all(|r| !r.ok && r.error.as_deref() == Some("Something went wrong")));
     }
 
     #[test]
@@ -700,5 +909,67 @@ mod tests {
             );
         }
         assert_eq!(p.items.len(), 84);
+    }
+
+    /// Live writes against the throwaway sandbox project (arshadm's "GHBuddy test", #1):
+    /// `cargo test live_sandbox_apply -- --ignored --nocapture`. Moves an issue into the
+    /// current sprint with Todo and to the top, checks by reloading, then undoes it.
+    #[tokio::test]
+    #[ignore]
+    async fn live_sandbox_apply() {
+        let gh = GitHub::default();
+        let p = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(p.title, "GHBuddy test", "only ever write to the sandbox");
+        let (sprint_id, its) = p.fields.iter().find_map(|f| match f { Field::Iteration { id, iterations, .. } => Some((id.clone(), iterations.clone())), _ => None }).unwrap();
+        let (status_id, opts) = p.fields.iter().find_map(|f| match f { Field::SingleSelect { id, name, options } if name == "Status" => Some((id.clone(), options)), _ => None }).unwrap();
+        let todo = opts.iter().find(|o| o.name == "Todo").unwrap().id.clone();
+        let current = its.iter().find(|i| i.title == "Sprint 2").unwrap().id.clone();
+        // The last top-level issue (a bug), so moving it to the top is a real change.
+        let item = p.items.iter().rev().find(|i| i.issue.parent.is_none()).unwrap();
+        let before_sprint = item.values.get(&sprint_id).cloned();
+        let before_status = item.values.get(&status_id).cloned();
+        let idx = p.items.iter().position(|i| i.id == item.id).unwrap();
+        let before_after = (idx > 0).then(|| p.items[idx - 1].id.clone());
+        println!("moving #{} {:?} (sprint {:?}, status {:?})", item.issue.number, item.issue.title, before_sprint, before_status);
+
+        let ops = vec![
+            Op::SetSprint { item_id: item.id.clone(), field_id: sprint_id.clone(), iteration_id: current.clone() },
+            Op::SetStatus { item_id: item.id.clone(), field_id: status_id.clone(), option_id: todo.clone() },
+            Op::Position { item_id: item.id.clone(), after_id: None },
+        ];
+        let r = apply(&gh, &p.id, &ops).await.unwrap();
+        assert!(r.iter().all(|x| x.ok), "{r:?}");
+        let q = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(q.items[0].id, item.id, "moved to the top");
+        assert_eq!(q.items[0].values.get(&sprint_id), Some(&current));
+        assert_eq!(q.items[0].values.get(&status_id), Some(&todo));
+
+        // Undo, as the frontend's inverse plan would.
+        let restore = |field: &str, old: &Option<String>, sprint: bool| match old {
+            Some(v) if sprint => Op::SetSprint { item_id: item.id.clone(), field_id: field.into(), iteration_id: v.clone() },
+            Some(v) => Op::SetStatus { item_id: item.id.clone(), field_id: field.into(), option_id: v.clone() },
+            None => Op::ClearField { item_id: item.id.clone(), field_id: field.into() },
+        };
+        let undo = vec![
+            Op::Position { item_id: item.id.clone(), after_id: before_after.clone() },
+            restore(&status_id, &before_status, false),
+            restore(&sprint_id, &before_sprint, true),
+        ];
+        let r = apply(&gh, &p.id, &undo).await.unwrap();
+        assert!(r.iter().all(|x| x.ok), "{r:?}");
+        let z = load(&gh, "arshadm", 1).await.unwrap();
+        let back = z.items.iter().position(|i| i.id == item.id).unwrap();
+        assert_eq!(back, idx, "position restored");
+        assert_eq!(z.items[back].values.get(&sprint_id), before_sprint.as_ref());
+        assert_eq!(z.items[back].values.get(&status_id), before_status.as_ref());
+
+        // A bad id in the middle: the others still apply, and only it fails.
+        let r = apply(&gh, &p.id, &[
+            Op::SetStatus { item_id: item.id.clone(), field_id: status_id.clone(), option_id: todo.clone() },
+            Op::SetStatus { item_id: "PVTI_doesnotexist".into(), field_id: status_id.clone(), option_id: todo.clone() },
+            restore(&status_id, &before_status, false),
+        ]).await.unwrap();
+        assert_eq!(r.iter().map(|x| x.ok).collect::<Vec<_>>(), [true, false, true]);
+        println!("ok: moved, verified, undone; partial failure reported per op");
     }
 }

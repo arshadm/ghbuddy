@@ -113,6 +113,14 @@ impl GitHub {
         Ok(v["data"].take())
     }
 
+    /// A GraphQL request's whole answer (`data` and `errors`), for callers that
+    /// handle partial success themselves (batched mutations).
+    pub(crate) async fn graphql_full(&self, query: &str, variables: Value) -> Result<Value> {
+        let body = json!({ "query": query, "variables": variables });
+        let res = self.send(|c| c.post(format!("{API}/graphql")).json(&body)).await?;
+        Ok(res.json().await?)
+    }
+
     pub(crate) async fn graphql(&self, query: &str, variables: Value) -> Result<Value> {
         let body = json!({ "query": query, "variables": variables });
         let res = self.send(|c| c.post(format!("{API}/graphql")).json(&body)).await?;

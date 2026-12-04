@@ -302,8 +302,11 @@ updates the row/card in the views as edits succeed.
 
 1. `createIssue` with `repositoryId`, `title`, `issueTypeId`, and
    `parentIssueId` for a sub-issue.
-2. `addProjectV2ItemById` to put it in the project. This is idempotent: the
-   *Auto-add sub-issues* workflow may already have added a sub-issue.
+2. `addProjectV2ItemById` to put it in the project. It is **not**
+   idempotent: when the *Auto-add sub-issues* workflow (or a repository
+   auto-add) has already added the issue, GitHub answers "Content already
+   exists in this project". Treat that error as success and find the item
+   (checked 2026-12-04 on the sandbox project).
 3. Set **Sprint** (when created in a sprint) and **Status**: *todo* in a
    sprint, *backlog* in the backlog.
 4. Place it: top level, at the top of the section
@@ -690,7 +693,7 @@ query($id: ID!, $comments: Int = 20) {
 |---|---|
 | `project_apply(project_id, ops)` | The §6.1 ops for one user action, sent as **one GraphQL request with aliased mutations** (`m0: …, m1: …`), at most 50 per request, in order. Returns per-op success/failure. |
 | `issue_create(repo_id, title, type_id, parent_id?)` | `createIssue` |
-| `project_add_item(project_id, content_id)` | `addProjectV2ItemById` (returns the item id; idempotent) |
+| `project_add_item(project_id, content_id)` | `addProjectV2ItemById` (returns the item id; "Content already exists" means it was auto-added: look the item up) |
 | `issue_update(id, title?, body?)` | `updateIssue` |
 | `issue_set_type(id, type_id)` | `updateIssueIssueType` |
 | `issue_labels(id, add[], remove[])` | `addLabelsToLabelable` / `removeLabelsFromLabelable` |
@@ -699,9 +702,10 @@ query($id: ID!, $comments: Int = 20) {
 
 - GraphQL runs aliased mutations in the order given, which `project_apply`
   relies on (e.g. `reopen` before `setStatus`).
-- `mutate()` today fails on **any** GraphQL error. `project_apply` needs a
-  variant that returns **partial results** (which aliases succeeded), so the
-  UI can roll back only what failed (§8.2).
+- GitHub **keeps running later aliases after one fails** (checked
+  2026-12-04: `m0` ok, `m1` bad id, `m2` still applied). So `project_apply`
+  returns a result **per op**, and the UI rolls back exactly the ops that
+  failed (§8.2).
 - GitHub's secondary rate limit for content-changing requests is roughly 80
   per minute; a 50-op batch counts as one request. Rollover of very large
   sprints splits into several requests.
@@ -727,10 +731,12 @@ query($id: ID!, $comments: Int = 20) {
 
 ### 8.2 Errors
 
-- If any op in a batch fails, the **failed ops and everything after them** are
-  rolled back locally (their inverses applied to the model), and a toast
-  shows the GitHub error: "Couldn't move #41: Resource not accessible by
-  integration". Ops that succeeded stay; the toast offers **Undo those too**.
+- If any op in a batch fails, **exactly the failed ops** are rolled back
+  locally (their inverses applied to the model, in reverse order), since
+  GitHub applied the others (§7.4). A toast shows the GitHub error and how
+  many changes were made: "Couldn't finish: Resource not accessible (1 of 2
+  changes were made)". It offers **Undo those** for the ops that succeeded.
+- If the request fails as a whole (network, auth), every op is rolled back.
 - A write rejected because the item was deleted or archived on GitHub shows
   "This item changed on GitHub. Refresh to see it" with a Refresh button.
 - GitHub has no conditional writes, so two people moving the same issue is

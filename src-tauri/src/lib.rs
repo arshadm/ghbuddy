@@ -41,6 +41,7 @@ pub fn run() {
             github::run_action,
             projects::projects_list,
             projects::project_load,
+            projects::project_apply,
             notes::note_load,
             notes::note_save,
             notes::notes_location,

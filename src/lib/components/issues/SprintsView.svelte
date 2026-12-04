@@ -1,7 +1,10 @@
 <!-- Sprints view (spec §4.1): the current and upcoming sprints, the backlog and
      past sprints, each listing its issues as sub-issue trees. Ancestors planned
-     elsewhere show as faded ghosts. Read-only for now (planning by drag comes next). -->
+     elsewhere show as faded ghosts. Issues are planned by dragging them between
+     sections (spec §6.2, §6.3) or with the "Move to" menu. -->
 <script lang="ts">
+	import ContextMenu, { type MenuItem } from '#lib/components/ContextMenu.svelte';
+	import { isInvalid, openDescendants, planSectionMove, type Plan } from '#lib/project/plan.js';
 	import type { Resolved } from '#lib/project/roles.js';
 	import { sprintRange, sprintWhen } from '#lib/project/sprints.js';
 	import { buildSections, rowCollapseKey, type Row, type Section, type SectionKey } from '#lib/project/tree.js';
@@ -19,6 +22,7 @@
 		today,
 		selected,
 		onselect,
+		onplan,
 	}: {
 		data: ProjectData;
 		r: Resolved;
@@ -27,6 +31,8 @@
 		today: string;
 		selected: string | null;
 		onselect: (issueId: string | null) => void;
+		/** Carry out a planned change (optimistically, with Undo). */
+		onplan: (plan: Plan) => void;
 	} = $props();
 
 	const collapsed = $derived(new Set(prefs.collapsed ?? []));
@@ -88,6 +94,143 @@
 		onselect(row.id);
 	}
 
+	// ---- Drag and drop (spec §6.2, §6.3; re-parenting comes later).
+	const ctx = $derived({ data, r });
+	let drag = $state<{ issueId: string; number: number; descendants: number } | null>(null);
+	/** Where a drop would land, and what it would do. */
+	let over = $state<{ section: SectionKey; top: number; header: boolean; label: string; invalid: boolean } | null>(null);
+	let pendingPlan: Plan | null = null;
+	let openTimer: ReturnType<typeof setTimeout> | undefined;
+	let openFor: SectionKey | null = null;
+
+	function onDragStart(e: DragEvent, row: Row) {
+		const item = row.item;
+		if (!item || row.ghost) return;
+		e.dataTransfer!.effectAllowed = 'move';
+		e.dataTransfer!.setData('text/plain', item.issue.url);
+		drag = { issueId: item.issue.id, number: item.issue.number, descendants: openDescendants(ctx, item).length };
+	}
+
+	function endDrag() {
+		drag = null;
+		over = null;
+		pendingPlan = null;
+		clearTimeout(openTimer);
+		openFor = null;
+	}
+
+	/** The real top-level row the dragged issue would follow, from an insertion index in a section's rows. */
+	function anchorBefore(s: Section, index: number): string | null {
+		for (let i = index - 1; i >= 0; i--) {
+			const row = s.rows[i];
+			if (row.depth === 0 && !row.ghost && row.item && row.id !== drag?.issueId) return row.item.id;
+		}
+		return null;
+	}
+
+	function onDragOver(e: DragEvent) {
+		if (!drag || !list) return;
+		// Auto-scroll near the edges.
+		const box = list.getBoundingClientRect();
+		if (e.clientY < box.top + 40) list.scrollBy(0, -14);
+		else if (e.clientY > box.bottom - 40) list.scrollBy(0, 14);
+
+		const el = e.target as HTMLElement;
+		const rowEl = el.closest<HTMLElement>('[data-row]');
+		const headerEl = el.closest<HTMLElement>('[data-section-header]');
+		const top = (target: HTMLElement, bottom: boolean) => {
+			const rb = target.getBoundingClientRect();
+			return (bottom ? rb.bottom : rb.top) - box.top + list!.scrollTop;
+		};
+		let sectionKey: SectionKey;
+		let afterItemId: string | null | undefined;
+		let lineTop: number;
+		let header = false;
+		if (rowEl) {
+			const [key, id] = rowEl.dataset.row!.split('|') as [SectionKey, string];
+			const s = sections.find((x) => x.key === key)!;
+			const index = s.rows.findIndex((row) => row.id === id);
+			const rb = rowEl.getBoundingClientRect();
+			const below = e.clientY > rb.top + rb.height / 2;
+			sectionKey = key;
+			afterItemId = anchorBefore(s, below ? index + 1 : index);
+			lineTop = top(rowEl, below);
+		} else if (headerEl) {
+			sectionKey = headerEl.dataset.sectionHeader as SectionKey;
+			const s = sections.find((x) => x.key === sectionKey)!;
+			const roots = s.rows.filter((row) => row.depth === 0 && !row.ghost && row.item && row.id !== drag!.issueId);
+			afterItemId = roots.length ? roots.at(-1)!.item!.id : undefined;
+			lineTop = top(headerEl, true);
+			header = true;
+			// Hovering a closed section opens it.
+			if (!isOpen(s) && openFor !== sectionKey) {
+				clearTimeout(openTimer);
+				openFor = sectionKey;
+				openTimer = setTimeout(() => setOpen(s, true), 600);
+			}
+		} else return;
+		if (!header) {
+			clearTimeout(openTimer);
+			openFor = null;
+		}
+
+		const plan = planSectionMove(ctx, drag.issueId, sectionKey, { onlyParent: e.altKey, afterItemId });
+		e.preventDefault();
+		if (isInvalid(plan)) {
+			pendingPlan = null;
+			const quiet = plan.invalid === 'Already here.' || plan.invalid === 'Nothing to change.';
+			e.dataTransfer!.dropEffect = 'none';
+			over = quiet ? null : { section: sectionKey, top: lineTop, header, label: plan.invalid, invalid: true };
+			return;
+		}
+		e.dataTransfer!.dropEffect = 'move';
+		pendingPlan = plan;
+		let label = plan.summary.replace(/^Moved/, 'Move');
+		if (drag.descendants && !e.altKey) label += ` · ⌥ for #${drag.number} only`;
+		over = { section: sectionKey, top: lineTop, header, label, invalid: false };
+	}
+
+	function onDrop(e: DragEvent) {
+		e.preventDefault();
+		const plan = pendingPlan;
+		endDrag();
+		if (plan) onplan(plan);
+	}
+
+	function onDragLeave(e: DragEvent) {
+		// Leaving the list entirely (not just moving between rows).
+		if (!list?.contains(e.relatedTarget as Node | null)) over = null;
+	}
+
+	// ---- "Move to" menu (right-click, or m on the selected row).
+	let menu = $state<{ x: number; y: number; items: MenuItem[] } | null>(null);
+	function targets(): { key: SectionKey; name: string }[] {
+		const g = sections.filter((s) => s.group === 'current' || s.group === 'upcoming');
+		return [...g.map((s) => ({ key: s.key, name: s.iteration!.title + (s.group === 'current' ? ' (current)' : '') })), { key: 'backlog' as SectionKey, name: 'Backlog' }];
+	}
+	function openMenu(x: number, y: number, row: Row) {
+		const item = row.item;
+		if (!item) return;
+		const n = item.issue.number;
+		const subs = openDescendants(ctx, item).length;
+		const move = (onlyParent: boolean): MenuItem[] =>
+			targets().flatMap((t) => {
+				const plan = planSectionMove(ctx, item.issue.id, t.key, { onlyParent });
+				return isInvalid(plan) ? [] : [{ label: t.name, icon: t.key === 'backlog' ? 'icon-[lucide--inbox]' : 'icon-[lucide--calendar-range]', run: () => onplan(plan) }];
+			});
+		const items: MenuItem[] = [
+			{ label: 'Open on GitHub', icon: 'icon-[lucide--external-link]', run: () => list?.querySelector<HTMLAnchorElement>(`a[href="${CSS.escape(item.issue.url)}"]`)?.click() },
+			{ label: 'Copy link', icon: 'icon-[lucide--link]', run: () => void navigator.clipboard.writeText(item.issue.url) },
+		];
+		const withSubs = move(false);
+		if (withSubs.length) items.push({ heading: subs ? `Move #${n} and sub-issues to` : `Move #${n} to` }, ...withSubs);
+		if (subs) {
+			const only = move(true);
+			if (only.length) items.push({ heading: `Move only #${n} to` }, ...only);
+		}
+		menu = { x, y, items };
+	}
+
 	async function onkeydown(e: KeyboardEvent) {
 		if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
 		const i = cursor ? flat.findIndex((f) => f.row.id === cursor!.id && f.section === cursor!.section) : -1;
@@ -102,6 +245,11 @@
 		} else if (cur && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && cur.row.hasChildren) {
 			e.preventDefault();
 			if ((e.key === 'ArrowLeft') !== cur.row.collapsed) toggleRow(cur.row, cur.section);
+		} else if (cur && e.key === 'm' && !e.metaKey && !e.ctrlKey && cur.row.item && !cur.row.ghost) {
+			e.preventDefault();
+			const el = list?.querySelector<HTMLElement>(`[data-row="${CSS.escape(`${cur.section}|${cur.row.id}`)}"]`);
+			const b = el?.getBoundingClientRect();
+			if (b) openMenu(b.left + 48, b.bottom, cur.row);
 		} else if (cur && e.key === 'Enter') {
 			e.preventDefault();
 			const url = cur.row.item?.issue.url ?? cur.row.ref?.url;
@@ -113,7 +261,12 @@
 {#snippet header(s: Section)}
 	{@const open = isOpen(s)}
 	{@const it = s.iteration}
-	<button class="flex w-full items-center gap-2 px-4 py-2 text-left hover:bg-panel" aria-expanded={open} onclick={() => setOpen(s, !open)}>
+	<button
+		class="flex w-full items-center gap-2 px-4 py-2 text-left {over?.header && over.section === s.key ? (over.invalid ? 'bg-bad/10' : 'bg-accent/10') : 'hover:bg-panel'}"
+		aria-expanded={open}
+		data-section-header={s.key}
+		onclick={() => setOpen(s, !open)}
+	>
 		<span class="{open ? 'icon-[lucide--chevron-down]' : 'icon-[lucide--chevron-right]'} size-4 shrink-0 text-muted"></span>
 		<span class="font-semibold">{it ? it.title : 'Backlog'}</span>
 		{#if s.group === 'current'}
@@ -144,10 +297,19 @@
 		aria-selected={isSel}
 		aria-expanded={row.hasChildren ? !row.collapsed : undefined}
 		data-row="{s.key}|{row.id}"
-		class="group/row flex min-w-0 items-center gap-2 py-1 pr-4 text-sm {isSel ? 'bg-accent/15' : cursor?.id === row.id && cursor.section === s.key ? 'bg-panel' : 'hover:bg-panel'} {row.ghost ? 'opacity-50' : ''}"
+		class="group/row flex min-w-0 items-center gap-2 py-1 pr-4 text-sm {drag?.issueId === row.id && !row.ghost ? 'opacity-40' : ''} {isSel ? 'bg-accent/15' : cursor?.id === row.id && cursor.section === s.key ? 'bg-panel' : 'hover:bg-panel'} {row.ghost ? 'opacity-50' : ''}"
 		style="padding-left: {16 + row.depth * 16}px"
 		title={row.ghost ? `Planned ${ghostNote(row)}` : undefined}
+		draggable={!row.ghost && !!row.item}
+		ondragstart={(e) => onDragStart(e, row)}
+		ondragend={endDrag}
 		onclick={() => select(row, s.key)}
+		oncontextmenu={(e) => {
+			if (!row.item || row.ghost) return;
+			e.preventDefault();
+			select(row, s.key);
+			openMenu(e.clientX, e.clientY, row);
+		}}
 	>
 		{#if row.hasChildren}
 			<button
@@ -202,7 +364,28 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div bind:this={list} class="min-h-0 flex-1 overflow-y-auto focus:outline-none" role="tree" aria-label="Sprints and backlog" tabindex="0" {onkeydown}>
+<div
+	bind:this={list}
+	class="relative min-h-0 flex-1 overflow-y-auto focus:outline-none"
+	role="tree"
+	aria-label="Sprints and backlog"
+	tabindex="0"
+	{onkeydown}
+	ondragover={onDragOver}
+	ondrop={onDrop}
+	ondragleave={onDragLeave}
+>
+	{#if over && !over.header}
+		<div class="pointer-events-none absolute right-4 left-4 z-10 h-0.5 rounded {over.invalid ? 'bg-bad' : 'bg-accent'}" style="top: {over.top - 1}px"></div>
+	{/if}
+	{#if over}
+		<div
+			class="pointer-events-none absolute right-4 z-10 rounded px-2 py-0.5 text-xs text-white shadow {over.invalid ? 'bg-bad' : 'bg-accent'}"
+			style="top: {Math.max(0, over.top - 24)}px"
+		>
+			{over.label}
+		</div>
+	{/if}
 	{#if !r.sprint}
 		<p class="m-4 rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
 			This project has no iteration field, so there are no sprints: everything is in the backlog. Add one (e.g. "Sprint") in the project's settings on GitHub.
@@ -231,3 +414,7 @@
 		</p>
 	{/if}
 </div>
+
+{#if menu}
+	<ContextMenu x={menu.x} y={menu.y} items={menu.items} onclose={() => (menu = null)} />
+{/if}

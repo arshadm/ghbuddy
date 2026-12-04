@@ -87,3 +87,20 @@ export function parseProjectKey(key: string): { owner: string; number: number } 
 	const m = /^([A-Za-z0-9-]+)\/(\d+)$/.exec(key);
 	return m ? { owner: m[1], number: Number(m[2]) } : null;
 }
+
+/** One change to GitHub (spec §6.1); mirrors `Op` in src-tauri/src/projects.rs. */
+export type Op =
+	| { op: 'setSprint'; itemId: string; fieldId: string; iterationId: string }
+	| { op: 'setStatus'; itemId: string; fieldId: string; optionId: string }
+	| { op: 'clearField'; itemId: string; fieldId: string }
+	| { op: 'position'; itemId: string; afterId: string | null }
+	| { op: 'close'; issueId: string; reason: 'COMPLETED' | 'NOT_PLANNED' | 'DUPLICATE' }
+	| { op: 'reopen'; issueId: string }
+	| { op: 'setParent'; parentId: string; childId: string }
+	| { op: 'removeParent'; parentId: string; childId: string }
+	| { op: 'reorderSub'; parentId: string; childId: string; afterId: string | null; beforeId: string | null };
+
+export type OpResult = { ok: boolean; error: string | null };
+
+/** An op and the op that undoes it (computed from the state before). */
+export type Step = { op: Op; undo: Op };

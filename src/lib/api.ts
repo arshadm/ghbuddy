@@ -1,7 +1,7 @@
 // Typed wrappers over the Rust commands (src-tauri/src/github.rs, claude.rs).
 // GitHub's JSON is passed through as-is: these types name the fields the UI reads.
 import { Channel, invoke } from '@tauri-apps/api/core';
-import type { ProjectData, ProjectSummary } from './project/types';
+import type { Op, OpResult, ProjectData, ProjectSummary } from './project/types';
 
 export type Viewer = { login: string; name: string | null; avatarUrl: string };
 export type Actor = { login: string; avatarUrl?: string } | null;
@@ -214,4 +214,6 @@ export const projects = {
 	list: (owners: string[]) => invoke<ProjectSummary[]>('projects_list', { owners }),
 	/** One project's fields and issue items. */
 	load: (owner: string, number: number) => invoke<ProjectData>('project_load', { owner, number }),
+	/** Apply ops in order; one result per op (GitHub runs later ops even if one fails). */
+	apply: (projectId: string, ops: Op[]) => invoke<OpResult[]>('project_apply', { projectId, ops }),
 };
