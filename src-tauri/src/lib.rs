@@ -50,6 +50,7 @@ pub fn run() {
             projects::issue_assignees,
             projects::issue_comment,
             projects::issue_create,
+            projects::sprint_add,
             notes::note_load,
             notes::note_save,
             notes::notes_location,

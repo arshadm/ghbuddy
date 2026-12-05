@@ -40,6 +40,7 @@ cargo test live_sandbox_apply -- --ignored        # move, reorder, close/reopen,
 cargo test live_sandbox_subissues -- --ignored    # re-parent and reorder sub-issues, then restore
 cargo test live_sandbox_issue_edits -- --ignored  # title, body, type, labels, assignees, comment
 cargo test live_sandbox_create -- --ignored       # create an issue and a sub-issue (closes them after)
+cargo test live_sandbox_sprint_add -- --ignored   # add the next sprint, check issues keep theirs (removes it after)
 ```
 
 ## Linux / X11 notes

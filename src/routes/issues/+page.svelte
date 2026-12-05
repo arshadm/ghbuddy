@@ -209,6 +209,7 @@
 							onplan={plan}
 							{match}
 							oncreate={(n) => project.create(n, r)}
+							onaddsprint={() => (r.sprint ? project.addSprint(r.sprint.id, today) : Promise.resolve(false))}
 							pending={project.pending}
 						/>
 					{:else}

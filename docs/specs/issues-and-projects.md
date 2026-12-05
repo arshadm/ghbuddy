@@ -593,6 +593,23 @@ action can be undone. Creating issues and editing text are not undoable here.
 
 ---
 
+### 6.8 New sprint
+
+1. Under the upcoming sprints, a **New sprint** row (with "Only N sprints
+   ahead" when fewer than two are left). Clicking it asks "Add **Sprint 5** ·
+   4–10 Jan to the project on GitHub?" with **Add sprint** / **Cancel**.
+2. The new sprint follows the **last** sprint: it starts the day after that
+   one ends, has the same length, and its title counts on from the last
+   title's number ("Sprint 4" → "Sprint 5"; else "Sprint N+1"). With no
+   sprints yet: "Sprint 1" from today, at the field's default length.
+3. `sprint_add` reads the iteration field fresh, then `updateProjectV2Field`
+   with the whole `iterationConfiguration`: every existing sprint (completed
+   ones too) sent back **with its id**, so issues keep their sprint, plus the
+   new one. It fails if GitHub's answer is missing any sprint that was sent.
+   Verified on the sandbox (`live_sandbox_sprint_add`).
+4. A toast "Added Sprint 5 (4–10 Jan)". Not undoable from GHBuddy (remove a
+   sprint in the project's settings on GitHub).
+
 ## 7. GitHub API
 
 All calls go through the existing `GitHub` state in `src-tauri/src/github.rs`

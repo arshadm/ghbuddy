@@ -966,6 +966,98 @@ pub async fn issue_create(gh: State<'_, GitHub>, project_id: String, repo_id: St
     issue_create_with(&gh, project_id, repo_id, title, type_id, parent_id, extra.unwrap_or_default()).await
 }
 
+// ---------------------------------------------------------------- sprints
+
+const SPRINT_FIELD_QUERY: &str = r#"query($id: ID!) { node(id: $id) { __typename ... on ProjectV2IterationField { id name configuration {
+  duration startDay
+  iterations { id title startDate duration }
+  completedIterations { id title startDate duration } } } } }"#;
+
+const SPRINT_FIELD_UPDATE: &str = r#"mutation($i: UpdateProjectV2FieldInput!) { updateProjectV2Field(input: $i) { projectV2Field {
+  __typename ... on ProjectV2IterationField { id name configuration {
+    duration startDay
+    iterations { id title startDate duration }
+    completedIterations { id title startDate duration } } } } } }"#;
+
+/// Days since 1970-01-01 for a "YYYY-MM-DD" date (proleptic Gregorian).
+fn days_from_date(d: &str) -> Option<i64> {
+    let mut it = d.splitn(3, '-').map(|x| x.parse::<i64>().ok());
+    let (y, m, day) = (it.next()??, it.next()??, it.next()??);
+    if !(1..=12).contains(&m) || !(1..=31).contains(&day) {
+        return None;
+    }
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * ((m + 9) % 12) + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146097 + doe - 719468)
+}
+
+fn date_from_days(z: i64) -> String {
+    let z = z + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+/// The sprint after the last one (title, start date, duration): the same length,
+/// starting the day after it ends, its number counted on ("Sprint 4" → "Sprint 5");
+/// with no sprints yet, "Sprint 1" from `today`.
+fn next_sprint(all: &[Iteration], default_duration: u32, today: &str) -> Result<(String, String, u32)> {
+    let Some(last) = all.iter().max_by(|a, b| a.start_date.cmp(&b.start_date)) else {
+        return Ok(("Sprint 1".into(), today.to_string(), default_duration.max(1)));
+    };
+    let start = days_from_date(&last.start_date).ok_or_else(|| Error(format!("Unreadable sprint date {:?}", last.start_date)))?;
+    let date = date_from_days(start + i64::from(last.duration));
+    let digits = last.title.len() - last.title.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    let title = match last.title[last.title.len() - digits..].parse::<u64>() {
+        Ok(n) if digits > 0 => format!("{}{}", &last.title[..last.title.len() - digits], n + 1),
+        _ => format!("Sprint {}", all.len() + 1),
+    };
+    Ok((title, date, last.duration))
+}
+
+/// Add the next sprint to a project's iteration field, keeping every existing sprint
+/// (by id, so issues stay in theirs). Reads the field fresh first, so a sprint someone
+/// else just added isn't dropped. Returns the field's sprints after the change.
+async fn sprint_add_with(gh: &GitHub, field_id: String, today: String) -> Result<Vec<Iteration>> {
+    let read = |v: Value| -> Result<Option<(u32, Vec<Iteration>)>> {
+        if v["__typename"] != "ProjectV2IterationField" {
+            return Ok(None);
+        }
+        match parse_fields(vec![v])?.pop() {
+            Some(Field::Iteration { duration, iterations, .. }) => Ok(Some((duration, iterations))),
+            _ => Ok(None),
+        }
+    };
+    let now = gh.mutate(SPRINT_FIELD_QUERY, json!({ "id": node_id(&field_id)? })).await?;
+    let (duration, all) = read(now["node"].clone())?.ok_or_else(|| Error("That isn't a sprint (iteration) field.".into()))?;
+    let (title, start, len) = next_sprint(&all, duration, &today)?;
+    let mut iterations: Vec<Value> = all.iter().map(|i| json!({ "id": i.id, "title": i.title, "startDate": i.start_date, "duration": i.duration })).collect();
+    iterations.push(json!({ "title": title, "startDate": start, "duration": len }));
+    let first = all.first().map_or(start.clone(), |i| i.start_date.clone());
+    let input = json!({ "fieldId": field_id, "iterationConfiguration": { "startDate": first, "duration": duration.max(1), "iterations": iterations } });
+    let done = gh.mutate(SPRINT_FIELD_UPDATE, json!({ "i": input })).await?;
+    let (_, after) = read(done["updateProjectV2Field"]["projectV2Field"].clone())?.ok_or_else(|| Error("GitHub didn't return the sprints.".into()))?;
+    // Never lose a sprint: every one sent back must still be there, with its id.
+    if let Some(gone) = all.iter().find(|i| !after.iter().any(|a| a.id == i.id)) {
+        return Err(Error(format!("GitHub dropped {} while adding a sprint; check the project's Sprint field.", gone.title)));
+    }
+    Ok(after)
+}
+
+#[tauri::command]
+pub async fn sprint_add(gh: State<'_, GitHub>, field_id: String, today: String) -> Result<Vec<Iteration>> {
+    sprint_add_with(&gh, field_id, today).await
+}
+
 // ---------------------------------------------------------------- commands
 
 #[tauri::command]
@@ -990,6 +1082,19 @@ mod tests {
     fn fixture(name: &str) -> Value {
         let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn next_sprint_follows_the_last() {
+        let it = |id: &str, title: &str, start: &str, duration: u32| Iteration { id: id.into(), title: title.into(), start_date: start.into(), duration, completed: false };
+        let all = [it("a", "Sprint 3", "2026-12-07", 7), it("b", "Sprint 4", "2026-12-28", 7), it("c", "Sprint 2", "2026-11-30", 7)];
+        assert_eq!(next_sprint(&all, 7, "2026-12-05").unwrap(), ("Sprint 5".into(), "2027-01-04".into(), 7));
+        assert_eq!(next_sprint(&[it("a", "Iteration 9", "2028-02-20", 14)], 7, "x").unwrap(), ("Iteration 10".into(), "2028-03-05".into(), 14));
+        assert_eq!(next_sprint(&[it("a", "Kickoff", "2026-01-01", 7)], 7, "x").unwrap().0, "Sprint 2");
+        assert_eq!(next_sprint(&[], 14, "2026-12-05").unwrap(), ("Sprint 1".into(), "2026-12-05".into(), 14));
+        for d in ["1970-01-01", "2024-02-29", "2026-12-31", "2000-03-01"] {
+            assert_eq!(date_from_days(days_from_date(d).unwrap()), d);
+        }
     }
 
     #[test]
@@ -1401,4 +1506,40 @@ mod tests {
         assert!(r.iter().all(|x| x.ok), "{r:?}");
         println!("ok: created #{} and sub-issue #{} once each in the project; closed both", top.issue.number, sub.issue.number);
     }
+
+    /// Live "New sprint" on the sandbox: the next sprint is added after the last, every
+    /// existing sprint keeps its id and its issues; then the new one is removed again.
+    /// `cargo test live_sandbox_sprint_add -- --ignored --nocapture`.
+    #[tokio::test]
+    #[ignore]
+    async fn live_sandbox_sprint_add() {
+        let gh = GitHub::default();
+        let p = load(&gh, "arshadm", 1).await.unwrap();
+        assert_eq!(p.title, "GHBuddy test", "only ever write to the sandbox");
+        let (field_id, before, duration) = p.fields.iter().find_map(|f| match f { Field::Iteration { id, iterations, duration, .. } => Some((id.clone(), iterations.clone(), *duration)), _ => None }).unwrap();
+        let item = p.items.iter().find(|i| i.issue.state == "OPEN").unwrap();
+        let keep = before.iter().find(|i| !i.completed).unwrap();
+        let r = apply(&gh, &p.id, &[Op::SetSprint { item_id: item.id.clone(), field_id: field_id.clone(), iteration_id: keep.id.clone() }]).await.unwrap();
+        assert!(r[0].ok, "{r:?}");
+
+        let after = sprint_add_with(&gh, field_id.clone(), "2026-12-05".into()).await.unwrap();
+        assert_eq!(after.len(), before.len() + 1);
+        let new = after.iter().find(|a| !before.iter().any(|b| b.id == a.id)).unwrap();
+        let (title, start, _) = next_sprint(&before, duration, "x").unwrap();
+        assert_eq!((&new.title, &new.start_date), (&title, &start));
+        let q = load(&gh, "arshadm", 1).await.unwrap();
+        let v = q.items.iter().find(|i| i.id == item.id).unwrap().values.get(&field_id).cloned();
+        assert_eq!(v.as_deref(), Some(keep.id.as_str()), "the issue kept its sprint");
+
+        // Put it back: the old sprints only, and the issue out of its sprint.
+        let iterations: Vec<Value> = before.iter().map(|i| json!({ "id": i.id, "title": i.title, "startDate": i.start_date, "duration": i.duration })).collect();
+        let input = json!({ "fieldId": field_id, "iterationConfiguration": { "startDate": before[0].start_date, "duration": duration, "iterations": iterations } });
+        gh.mutate(SPRINT_FIELD_UPDATE, json!({ "i": input })).await.unwrap();
+        apply(&gh, &p.id, &[Op::ClearField { item_id: item.id.clone(), field_id: field_id.clone() }]).await.unwrap();
+        let z = load(&gh, "arshadm", 1).await.unwrap();
+        let ids = |p: &ProjectData| p.fields.iter().find_map(|f| match f { Field::Iteration { iterations, .. } => Some(iterations.iter().map(|i| i.id.clone()).collect::<Vec<_>>()), _ => None }).unwrap();
+        assert_eq!(ids(&z), before.iter().map(|i| i.id.clone()).collect::<Vec<_>>());
+        println!("ok: added {} ({}), #{} stayed in {}; removed it again", new.title, new.start_date, item.issue.number, keep.title);
+    }
+
 }

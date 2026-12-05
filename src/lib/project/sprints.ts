@@ -71,3 +71,12 @@ export function sprintWhen(it: Iteration, today: string): string {
 	if (left === 0) return 'ends today';
 	return `ended ${-left === 1 ? 'yesterday' : `${-left} days ago`}`;
 }
+
+/** The sprint "New sprint" adds (mirrors `next_sprint` in src-tauri/src/projects.rs):
+ *  after the last, the same length, its number counted on; "Sprint 1" from today if none. */
+export function nextSprint(iterations: Iteration[], duration: number, today: string): Omit<Iteration, 'id' | 'completed'> {
+	const last = [...iterations].sort((a, b) => a.startDate.localeCompare(b.startDate)).at(-1);
+	if (!last) return { title: 'Sprint 1', startDate: today, duration: Math.max(1, duration) };
+	const m = /^(.*?)(\d+)$/.exec(last.title);
+	return { title: m ? `${m[1]}${Number(m[2]) + 1}` : `Sprint ${iterations.length + 1}`, startDate: addDays(last.startDate, last.duration), duration: last.duration };
+}

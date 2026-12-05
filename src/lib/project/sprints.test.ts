@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, boardSprint, classifySprints, covers, localToday, sprintRange, sprintWhen } from './sprints';
+import { addDays, nextSprint, boardSprint, classifySprints, covers, localToday, sprintRange, sprintWhen } from './sprints';
 import type { Iteration } from './types';
 
 const it7 = (id: string, startDate: string, completed = false): Iteration => ({ id, title: id, startDate, duration: 7, completed });
@@ -56,5 +56,13 @@ describe('sprints', () => {
 		expect(sprintWhen(S[0], '2026-12-12')).toBe('ends tomorrow');
 		expect(sprintWhen(S[0], '2026-12-13')).toBe('ends today');
 		expect(sprintWhen(S[0], '2026-12-16')).toBe('ended 3 days ago');
+	});
+});
+
+describe('nextSprint', () => {
+	it('follows the last sprint, numbered on', () => {
+		expect(nextSprint([it7('Sprint 3', '2026-12-07'), it7('Sprint 4', '2026-12-28'), it7('Sprint 2', '2026-11-30')], 7, '2026-12-05')).toEqual({ title: 'Sprint 5', startDate: '2027-01-04', duration: 7 });
+		expect(nextSprint([it7('Kickoff', '2026-01-01')], 7, 'x').title).toBe('Sprint 2');
+		expect(nextSprint([], 14, '2026-12-05')).toEqual({ title: 'Sprint 1', startDate: '2026-12-05', duration: 14 });
 	});
 });

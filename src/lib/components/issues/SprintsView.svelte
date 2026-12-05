@@ -8,7 +8,7 @@
 	import { defaultRepo, projectRepos } from '#lib/project/create.js';
 	import type { Resolved } from '#lib/project/roles.js';
 	import type { NewIssue, Pending } from '#lib/project/session.svelte.js';
-	import { sprintRange, sprintWhen } from '#lib/project/sprints.js';
+	import { nextSprint, sprintRange, sprintWhen } from '#lib/project/sprints.js';
 	import { buildSections, rowCollapseKey, type Row, type Section, type SectionKey } from '#lib/project/tree.js';
 	import type { ProjectData, ProjectPrefs } from '#lib/project/types.js';
 	import { session as auth } from '#lib/session.svelte.js';
@@ -30,6 +30,7 @@
 		onselect,
 		onplan,
 		oncreate,
+		onaddsprint,
 		pending = [],
 		match = null,
 	}: {
@@ -44,6 +45,8 @@
 		onplan: (plan: Plan) => void;
 		/** Create an issue (spec §4.4); resolves to its id, or null. */
 		oncreate: (n: NewIssue) => Promise<string | null>;
+		/** Add the next sprint on GitHub (spec §6.7); resolves true if it worked. */
+		onaddsprint?: () => Promise<boolean>;
 		pending?: Pending[];
 		/** The filter (spec §4.6): matching rows show, their ancestors as ghosts. */
 		match?: ((item: import('#lib/project/types.js').Item) => boolean) | null;
@@ -99,6 +102,20 @@
 	const upcoming = $derived(sections.filter((s) => s.group === 'upcoming'));
 	const past = $derived(sections.filter((s) => s.group === 'past'));
 	let showOlder = $state(false);
+
+	// ---- New sprint: confirm, then add it after the last sprint on GitHub.
+	const coming = $derived(r.sprint ? nextSprint(r.sprint.iterations, r.sprint.duration, today) : null);
+	let confirmSprint = $state(false);
+	let addingSprint = $state(false);
+	async function addSprint() {
+		if (!onaddsprint || addingSprint) return;
+		addingSprint = true;
+		try {
+			if (await onaddsprint()) confirmSprint = false;
+		} finally {
+			addingSprint = false;
+		}
+	}
 
 	// ---- The "+ New issue" row at the end of each section: the create dialog.
 	let dialogFor = $state<SectionKey | null>(null);
@@ -546,11 +563,25 @@
 		</p>
 	{/if}
 	{#each sections.filter((s) => s.group === 'current' || s.group === 'upcoming') as s (s.key)}{@render section(s)}{/each}
-	{#if r.sprint && upcoming.length < 2}
-		<p class="border-b border-line px-11 py-2 text-xs text-muted">
-			Only {upcoming.length} sprint{upcoming.length === 1 ? '' : 's'} ahead ·
-			<a href="{data.url}/settings" class="text-accent hover:underline">Add sprints on GitHub ↗</a>
-		</p>
+	{#if r.sprint && coming}
+		<div class="flex items-center gap-2 border-b border-line px-4 py-1.5 text-sm" data-new-sprint>
+			{#if confirmSprint}
+				<span class="icon-[lucide--calendar-plus] size-4 shrink-0 text-accent"></span>
+				<span>Add <b>{coming.title}</b> · {sprintRange({ ...coming, id: '', completed: false })} to the project on GitHub?</span>
+				<button class="rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-white disabled:opacity-60" disabled={addingSprint} onclick={addSprint}>{addingSprint ? 'Adding…' : 'Add sprint'}</button>
+				<button class="rounded-md border border-line px-2 py-0.5 text-xs hover:bg-panel" disabled={addingSprint} onclick={() => (confirmSprint = false)}>Cancel</button>
+			{:else}
+				<button
+					class="flex items-center gap-1.5 rounded px-1 py-0.5 text-muted hover:text-accent disabled:opacity-50"
+					onclick={() => (confirmSprint = true)}
+					disabled={!onaddsprint}
+					title="Add {coming.title} ({sprintRange({ ...coming, id: '', completed: false })}) after the last sprint"
+				>
+					<span class="icon-[lucide--calendar-plus] size-4"></span>New sprint
+				</button>
+				{#if upcoming.length < 2}<span class="text-xs text-warn">Only {upcoming.length} sprint{upcoming.length === 1 ? '' : 's'} ahead</span>{/if}
+			{/if}
+		</div>
 	{/if}
 	{#each sections.filter((s) => s.group === 'backlog') as s (s.key)}{@render section(s)}{/each}
 	{#if past.length}

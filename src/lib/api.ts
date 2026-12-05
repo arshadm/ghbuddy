@@ -216,6 +216,8 @@ export const projects = {
 	load: (owner: string, number: number) => invoke<ProjectData>('project_load', { owner, number }),
 	/** Apply ops in order; one result per op (GitHub runs later ops even if one fails). */
 	apply: (projectId: string, ops: Op[]) => invoke<OpResult[]>('project_apply', { projectId, ops }),
+	/** Add the next sprint to an iteration field (after the last, same length); its sprints after. */
+	addSprint: (fieldId: string, today: string) => invoke<import('./project/types').Iteration[]>('sprint_add', { fieldId, today }),
 };
 
 export type IssueComment = { id: string; body: string; createdAt: string; url: string; author: { login: string; avatarUrl: string } | null; viewerCanUpdate: boolean };

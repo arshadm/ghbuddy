@@ -5,6 +5,7 @@ import { errorText, issues, projects, type NewIssueExtra } from '#lib/api.js';
 import { applyOps } from './apply';
 import { inverse, type Plan } from './plan';
 import { planNewItem, withNewItem } from './create';
+import { sprintRange } from './sprints';
 import type { Resolved } from './roles';
 import type { SectionKey } from './tree';
 import { undoOps, type Issue, type Item, type ProjectData, type Step } from './types';
@@ -89,6 +90,27 @@ export class ProjectSession {
 		if (plan.steps.length) await this.run(plan, false);
 		else this.show(plan.summary, false, null);
 		return item.issue.id;
+	}
+
+	/** Add the next sprint on GitHub (spec §6.7); true if it worked. Not undoable. */
+	async addSprint(fieldId: string, today: string): Promise<boolean> {
+		const projectId = this.data?.id;
+		if (!projectId) return false;
+		this.saving++;
+		try {
+			const iterations = await projects.addSprint(fieldId, today);
+			const d = this.data;
+			if (d?.id !== projectId) return false;
+			const added = iterations.find((i) => !d.fields.some((f) => f.kind === 'iteration' && f.id === fieldId && f.iterations.some((o) => o.id === i.id)));
+			this.data = { ...d, fields: d.fields.map((f) => (f.kind === 'iteration' && f.id === fieldId ? { ...f, iterations } : f)) };
+			this.show(added ? `Added ${added.title} (${sprintRange(added)})` : 'Sprints updated', false, null);
+			return true;
+		} catch (e) {
+			this.show(`Couldn't add a sprint: ${errorText(e)}`, true, null);
+			return false;
+		} finally {
+			this.saving--;
+		}
 	}
 
 	/** Change an issue in the loaded project after a direct edit (title, labels…). */
