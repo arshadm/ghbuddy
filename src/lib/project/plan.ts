@@ -364,10 +364,12 @@ export function unfinished(ctx: Ctx, iterationId: string): Item[] {
 	return ctx.data.items.filter((i) => i.values[sprint.id] === iterationId && i.issue.state === 'OPEN');
 }
 
-/** Where a finished sprint's open issues go by default: the current sprint, else the next one. */
-export function rolloverTarget(ctx: Ctx, today: string): SectionKey {
+/** Where a closed sprint's open issues go by default: the current sprint, else the next
+ *  one, never the sprint being closed (closing the current one sends them to the next);
+ *  the backlog when there's none. */
+export function rolloverTarget(ctx: Ctx, today: string, fromIterationId?: string): SectionKey {
 	const g = classifySprints(ctx.r.sprint?.iterations ?? [], today);
-	const to = g.current ?? g.upcoming[0];
+	const to = [...(g.current ? [g.current] : []), ...g.upcoming].find((i) => i.id !== fromIterationId);
 	return to ? `sprint:${to.id}` : 'backlog';
 }
 

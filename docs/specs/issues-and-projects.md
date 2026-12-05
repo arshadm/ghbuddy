@@ -514,15 +514,22 @@ reopening sets Status *todo* if the item is in a sprint, *backlog* if not.
 
 ### 6.5 Rollover (D6)
 
-1. A **past** sprint with **open** issues shows, in its header: "3 unfinished
-   · **Move to Sprint 2 ▾**". The default target is the current sprint, or the
-   next upcoming one; the ▾ lists the other upcoming sprints and Backlog.
+1. **Close sprint**: the **current** sprint, and a **past** sprint with open
+   issues, show in their header: "3 open (or unfinished) · **Close sprint →
+   Sprint 2 ▾**". The default target is the current sprint, else the next
+   upcoming one, never the sprint being closed (so closing the current sprint
+   early targets the next); the ▾ lists the other sprints and Backlog.
+   Closing changes nothing on GitHub's sprint dates: sprints still start and
+   end by date, so a closed current sprint stays current (and empty) until
+   its end date.
 2. Clicking it moves the sprint's **open** issues (including open
    sub-issues, under the §6.3 rule applied to each top-level open issue) to the
    target: `setSprint(target)` and Status kept, or §6.2's Backlog rule.
-3. One toast for the batch with **Undo**.
-4. The **board** shows the same prompt above the columns when it shows a past
-   sprint.
+   Closed issues stay as the sprint's record.
+3. One toast for the batch ("Closed Sprint 1: moved 3 open issues to
+   Sprint 2") with **Undo**.
+4. The **board** shows the same button in its header for the current or a
+   past sprint.
 5. Nothing happens automatically, ever.
 
 ### 6.6 Issues closed or reopened outside GHBuddy

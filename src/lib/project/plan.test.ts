@@ -316,6 +316,13 @@ describe('rollover (spec §6.5)', () => {
 		expect(state(d)).toEqual(['A:s2:Todo:OPEN', 'B:s2:In Progress:OPEN', 'C:s1:Done:CLOSED', 'D:s2:Todo:OPEN']);
 		expect(state(applyOps(d, ops(inverse(p))))).toEqual(state(c.data));
 	});
+	it('closing the current sprint early sends its open issues to the next one', () => {
+		const c = sprint1Done();
+		// On 10 Dec Sprint 1 is current: closing it sends them to Sprint 2.
+		expect(rolloverTarget(c, '2026-12-10', 's1')).toBe('sprint:s2');
+		// Closing Sprint 2 (current on 15 Dec, the last sprint): the backlog.
+		expect(rolloverTarget(c, '2026-12-15', 's2')).toBe('backlog');
+	});
 	it('to the backlog: clears the sprint and sets Backlog', () => {
 		const p = ok(planRollover(sprint1Done(), 's1', 'backlog'));
 		expect(state(after(sprint1Done(), p)).slice(0, 2)).toEqual(['A:-:Backlog:OPEN', 'B:-:Backlog:OPEN']);
