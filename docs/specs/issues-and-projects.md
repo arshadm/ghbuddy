@@ -188,7 +188,9 @@ whole header is a drop target (drop = add at the end, top level).
   when the issue has sub-issues, and **linked PR** icons (open/merged state,
   clicking opens the PR in GHBuddy's PR page).
 - **Closed** issues: title struck through and muted, a ✓ in place of the type
-  mark. They are listed in sprints; in the backlog only with "Show closed".
+  mark. They are hidden, in sprints and the backlog, unless **Show closed
+  issues** is on. Sprint headers still count them ("4 issues · 1 done"), and a
+  section whose issues are all closed says so, with a **Show closed** link.
 - **Ghost rows** (D3): an ancestor not planned in this section, drawn at 50%
   opacity with a small "in Backlog" / "in Sprint 3" note. Not draggable,
   not a drop target for "make sub-issue", but clicking it selects the real
