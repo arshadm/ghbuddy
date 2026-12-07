@@ -2,13 +2,24 @@
      threads. Built for large files: rows are grouped in blocks that mount only as
      they come near the viewport (and the browser skips laying out off-screen
      ones), there is one shared "+" comment button, and the new-comment box keeps
-     its text to itself. New comments go straight into the viewer's pending review. -->
+     its text to itself. New comments go straight into the viewer's pending review.
+     ⌘F finds text in the file's diff (the query is kept from file to file). -->
+<script lang="ts" module>
+	/** The find bar, kept across files (this component is recreated per file). */
+	const find = $state({ open: false, query: '', caseSensitive: false, focus: 0 });
+	/** Open the find bar and focus it (the file header's search button, ⌘F). */
+	export function showFind() {
+		find.open = true;
+		find.focus++;
+	}
+</script>
+
 <script lang="ts">
 	import type { DiffSide, ReviewThread } from '#lib/api.js';
-	import { chunk, rowAnchors, viewRows, type DiffLine, type Hunk, type ViewRow } from '#lib/diff.js';
+	import { chunk, findInRows, findPieces, rowAnchors, viewRows, type DiffLine, type FindCell, type Hunk, type ViewRow } from '#lib/diff.js';
 	import type { ReviewSession } from '#lib/review.svelte.js';
 	import { saveSetting, settings } from '#lib/settings.svelte.js';
-	import { onMount } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import DraftComment from './DraftComment.svelte';
 	import Thread from './Thread.svelte';
 
@@ -21,7 +32,8 @@
 	/** One line's height (text-xs, leading-5), for blocks not mounted yet. */
 	const ROW_PX = 20;
 
-	const blocks = $derived(chunk(viewRows(hunks, mode), BLOCK));
+	const rows = $derived(viewRows(hunks, mode));
+	const blocks = $derived(chunk(rows, BLOCK));
 
 	// Blocks mount when within ~2 screens of the viewport, and stay mounted (the
 	// first two right away). The component is recreated per file, so indexes hold.
@@ -54,6 +66,74 @@
 		return { destroy: () => observer?.unobserve(el) };
 	}
 	onMount(() => () => observer?.disconnect());
+
+	// ---- Find (⌘F): matches over all rows, so unmounted blocks count too.
+	let findInput = $state<HTMLInputElement | null>(null);
+	let current = $state(0);
+	const query = $derived(find.open ? find.query : '');
+	const matches = $derived(findInRows(rows, query, find.caseSensitive));
+	/** The first match's index in each cell ("row:cell"), to number a cell's hits. */
+	const firstHit = $derived.by(() => {
+		const m = new Map<string, number>();
+		matches.forEach((x, i) => {
+			const k = `${x.row}:${x.cell}`;
+			if (!m.has(k)) m.set(k, i);
+		});
+		return m;
+	});
+	// Focus the input whenever it's asked for (⌘F again selects the query).
+	$effect(() => {
+		if (!find.focus || !findInput) return;
+		findInput.focus();
+		findInput.select();
+	});
+	function closeFind() {
+		find.open = false;
+		root?.closest<HTMLElement>('[tabindex]')?.focus();
+	}
+	/** Show match `i`: mount its block, then scroll it to the middle. */
+	async function goTo(i: number) {
+		if (!matches.length) return;
+		current = ((i % matches.length) + matches.length) % matches.length;
+		mounted[Math.floor(matches[current].row / BLOCK)] = true;
+		await tick();
+		// Blocks mounting or laying out on the way can shift it: re-aim until it's in view.
+		const want = current;
+		const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+		for (let k = 0; k < 5 && want === current; k++) {
+			const el = root?.querySelector(`[data-hit="${want}"]`);
+			const box = root && scrollParent(root)?.getBoundingClientRect();
+			if (!el || !box) break;
+			const r = el.getBoundingClientRect();
+			if (k > 0 && r.top >= box.top + 40 && r.bottom <= box.bottom) break;
+			el.scrollIntoView({ block: 'center' });
+			await frame();
+		}
+	}
+	// A new query goes to its first match.
+	$effect(() => {
+		if (matches.length) untrack(() => void goTo(0));
+		else current = 0;
+	});
+	function findKey(e: KeyboardEvent) {
+		e.stopPropagation();
+		if (e.key === 'Enter') {
+			e.preventDefault();
+			void goTo(current + (e.shiftKey ? -1 : 1));
+		} else if (e.key === 'Escape') {
+			e.preventDefault();
+			closeFind();
+		}
+	}
+	function onwindowkey(e: KeyboardEvent) {
+		if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f') {
+			e.preventDefault();
+			showFind();
+		} else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'g' && find.open) {
+			e.preventDefault();
+			void goTo(current + (e.shiftKey ? -1 : 1));
+		}
+	}
 
 	// Threads by anchor ("SIDE:line"), and outdated ones (their line is gone).
 	const fileThreads = $derived(review.threads.filter((t) => t.path === path));
@@ -151,26 +231,34 @@
 	{/if}
 {/snippet}
 
-{#snippet half(l: DiffLine | undefined, side: Side, first: boolean)}
+{#snippet text(t: string, ri: number, cell: FindCell)}
+	{@const start = query ? firstHit.get(`${ri}:${cell}`) : undefined}
+	{#if start === undefined}{t}{:else}{@const pieces = findPieces(t, query, find.caseSensitive)}{#each pieces as p, pi (pi)}{#if p.hit}{@const n = start + pieces.slice(0, pi).filter((x) => x.hit).length}<mark
+					data-hit={n}
+					class="rounded-sm text-inherit {n === current ? 'bg-warn/70 outline outline-warn' : 'bg-warn/30'}">{p.text}</mark
+				>{:else}{p.text}{/if}{/each}{/if}
+{/snippet}
+
+{#snippet half(l: DiffLine | undefined, side: Side, first: boolean, ri: number, cell: FindCell | null)}
 	{#if l}
 		<td class="select-none px-2 text-right align-top text-muted {bg[l.kind]}">{side === 'LEFT' ? l.old : l.new}</td>
 		<td
 			data-anchor={side === 'LEFT' ? `LEFT:${l.old}` : `RIGHT:${l.new}`}
 			class="pr-3 align-top break-all whitespace-pre-wrap {first ? 'border-r border-line' : ''} {bg[l.kind]}"
-		><span class="select-none text-muted">{sign[l.kind]}</span>{l.text}</td>
+		><span class="select-none text-muted">{sign[l.kind]}</span>{#if cell}{@render text(l.text, ri, cell)}{:else}{l.text}{/if}</td>
 	{:else}
 		<td class="bg-panel"></td><td class="bg-panel {first ? 'border-r border-line' : ''}"></td>
 	{/if}
 {/snippet}
 
-{#snippet row(r: ViewRow)}
+{#snippet row(r: ViewRow, ri: number)}
 	{#if r.k === 'hunk'}
 		<tr class="bg-hunk-bg text-muted"><td colspan={cols} class="truncate px-3 py-1">{r.header}</td></tr>
 	{:else if r.k === 'split'}
 		<!-- New on the left, old on the right (LEFT/RIGHT are GitHub's old/new sides). -->
 		<tr>
-			{@render half(r.row.right, 'RIGHT', true)}
-			{@render half(r.row.left, 'LEFT', false)}
+			{@render half(r.row.right, 'RIGHT', true, ri, 'new')}
+			{@render half(r.row.left, 'LEFT', false, ri, r.row.left === r.row.right ? null : 'old')}
 		</tr>
 	{:else}
 		{@const l = r.line}
@@ -178,7 +266,7 @@
 			<td class="select-none px-2 text-right align-top text-muted">{l.old ?? ''}</td>
 			<td class="select-none px-2 text-right align-top text-muted">{l.new ?? ''}</td>
 			<td data-anchor={l.kind === 'del' ? `LEFT:${l.old}` : `RIGHT:${l.new}`} class="pr-3 align-top break-all whitespace-pre-wrap"
-				><span class="select-none text-muted">{sign[l.kind]}</span>{l.text}</td
+				><span class="select-none text-muted">{sign[l.kind]}</span>{@render text(l.text, ri, 'line')}</td
 			>
 		</tr>
 	{/if}
@@ -194,6 +282,38 @@
 		</tr>
 	{/if}
 {/snippet}
+
+<svelte:window onkeydown={onwindowkey} />
+
+{#if find.open}
+	<div class="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-panel px-3 py-1.5 font-sans text-sm shadow-sm" role="search">
+		<span class="icon-[lucide--search] size-4 shrink-0 text-muted"></span>
+		<input
+			bind:this={findInput}
+			bind:value={find.query}
+			onkeydown={findKey}
+			class="w-72 min-w-0 rounded border border-line bg-bg px-2 py-0.5"
+			placeholder="Find in this file"
+			aria-label="Find in this file"
+		/>
+		<button
+			class="rounded px-1.5 font-mono text-xs {find.caseSensitive ? 'bg-accent/15 text-accent' : 'text-muted hover:text-fg'}"
+			title="Match case"
+			aria-pressed={find.caseSensitive}
+			onclick={() => (find.caseSensitive = !find.caseSensitive)}>Aa</button
+		>
+		<span class="min-w-20 text-xs text-muted" aria-live="polite">
+			{find.query ? (matches.length ? `${current + 1} of ${matches.length}${matches.length >= 5000 ? '+' : ''}` : 'No matches') : ''}
+		</span>
+		<button class="rounded p-0.5 text-muted hover:bg-bg hover:text-fg disabled:opacity-40" title="Previous (⇧↵)" aria-label="Previous match" disabled={!matches.length} onclick={() => goTo(current - 1)}
+			><span class="icon-[lucide--chevron-up] size-4"></span></button
+		>
+		<button class="rounded p-0.5 text-muted hover:bg-bg hover:text-fg disabled:opacity-40" title="Next (↵)" aria-label="Next match" disabled={!matches.length} onclick={() => goTo(current + 1)}
+			><span class="icon-[lucide--chevron-down] size-4"></span></button
+		>
+		<button class="ml-auto rounded p-0.5 text-muted hover:bg-bg hover:text-fg" title="Close (esc)" aria-label="Close find" onclick={closeFind}><span class="icon-[lucide--x] size-4"></span></button>
+	</div>
+{/if}
 
 {#if outdated.length}
 	<details class="border-b border-line bg-panel px-4 py-2 font-sans text-sm">
@@ -225,7 +345,7 @@
 				<table class="w-full table-fixed border-collapse">
 					{@render colgroup()}
 					<tbody>
-						{#each rows as r, ri (ri)}{@render row(r)}{/each}
+						{#each rows as r, ri (ri)}{@render row(r, bi * BLOCK + ri)}{/each}
 					</tbody>
 				</table>
 			</div>

@@ -10,7 +10,7 @@
 	import { saveSetting, settings } from '#lib/settings.svelte.js';
 	import { ago } from '#lib/time.js';
 	import ClaudePanel from '#lib/components/ClaudePanel.svelte';
-	import DiffView from '#lib/components/DiffView.svelte';
+	import DiffView, { showFind } from '#lib/components/DiffView.svelte';
 	import ContextMenu, { type MenuItem } from '#lib/components/ContextMenu.svelte';
 	import FileNav from '#lib/components/FileNav.svelte';
 	import FileReviewDialog from '#lib/components/FileReviewDialog.svelte';
@@ -442,7 +442,8 @@
 								Reviewed
 							</label>
 							{#if viewed[current.filename] === 'DISMISSED'}<span class="font-sans text-warn" title="You reviewed it before a later push changed it">changed since review</span>{/if}
-							<span class="ml-1 flex font-sans">
+							<button class="ml-1 rounded px-1.5 font-sans hover:bg-bg" title="Find in this file ({navigator.userAgent.includes('Mac') ? '⌘F' : 'Ctrl+F'})" aria-label="Find in this file" onclick={showFind}><span class="icon-[lucide--search]"></span></button>
+							<span class="flex font-sans">
 								<button class="rounded px-1.5 hover:bg-bg" title="Previous file (k)" aria-label="Previous file" onclick={() => step(-1)}><span class="icon-[lucide--chevron-up]"></span></button>
 								<button class="rounded px-1.5 hover:bg-bg" title="Next file (j)" aria-label="Next file" onclick={() => step(1)}><span class="icon-[lucide--chevron-down]"></span></button>
 							</span>

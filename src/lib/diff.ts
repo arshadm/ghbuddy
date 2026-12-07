@@ -170,3 +170,45 @@ export function chunk<T>(items: T[], size: number): T[][] {
 	for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
 	return out;
 }
+
+/** A diff cell text is searched in: a split row's new or old side, or a unified line. */
+export type FindCell = 'new' | 'old' | 'line';
+export type FindMatch = { row: number; cell: FindCell; start: number };
+
+/** Where `query` occurs in a diff's rows, in reading order (a split row's new side,
+ *  then its old side; a context line, the same on both sides, counts once, on the
+ *  new side). Hunk headers aren't searched. At most `cap` matches. */
+export function findInRows(rows: ViewRow[], query: string, caseSensitive: boolean, cap = 5000): FindMatch[] {
+	const out: FindMatch[] = [];
+	if (!query) return out;
+	const q = caseSensitive ? query : query.toLowerCase();
+	const scan = (text: string, row: number, cell: FindCell) => {
+		const t = caseSensitive ? text : text.toLowerCase();
+		for (let i = t.indexOf(q); i >= 0 && out.length < cap; i = t.indexOf(q, i + q.length)) out.push({ row, cell, start: i });
+	};
+	for (let i = 0; i < rows.length && out.length < cap; i++) {
+		const r = rows[i];
+		if (r.k === 'line') scan(r.line.text, i, 'line');
+		else if (r.k === 'split') {
+			if (r.row.right) scan(r.row.right.text, i, 'new');
+			if (r.row.left && r.row.left !== r.row.right) scan(r.row.left.text, i, 'old');
+		}
+	}
+	return out;
+}
+
+/** `text` cut into plain and matching pieces (for highlighting). */
+export function findPieces(text: string, query: string, caseSensitive: boolean): { text: string; hit: boolean }[] {
+	if (!query) return [{ text, hit: false }];
+	const t = caseSensitive ? text : text.toLowerCase();
+	const q = caseSensitive ? query : query.toLowerCase();
+	const out: { text: string; hit: boolean }[] = [];
+	let at = 0;
+	for (let i = t.indexOf(q); i >= 0; i = t.indexOf(q, i + q.length)) {
+		if (i > at) out.push({ text: text.slice(at, i), hit: false });
+		out.push({ text: text.slice(i, i + q.length), hit: true });
+		at = i + q.length;
+	}
+	if (at < text.length || !out.length) out.push({ text: text.slice(at), hit: false });
+	return out;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chunk, joinPatches, parseDiff, parseHunks, rowAnchors, splitRows, viewRows } from './diff';
+import { chunk, findInRows, findPieces, joinPatches, parseDiff, parseHunks, rowAnchors, splitRows, viewRows } from './diff';
 
 const sample = `diff --git a/src/a.ts b/src/a.ts
 index 111..222 100644
@@ -116,5 +116,32 @@ describe('viewRows / rowAnchors / chunk', () => {
 	it('chunks', () => {
 		expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
 		expect(chunk([], 3)).toEqual([]);
+	});
+});
+
+describe('find in a diff', () => {
+	const hunks = parseHunks('@@ -1,3 +1,3 @@\n keep Foo\n-old foo\n+new FOO foo\n');
+	it('finds in reading order; context lines once in split view', () => {
+		const split = viewRows(hunks, 'split');
+		expect(findInRows(split, 'foo', false)).toEqual([
+			{ row: 1, cell: 'new', start: 5 },
+			{ row: 2, cell: 'new', start: 4 },
+			{ row: 2, cell: 'new', start: 8 },
+			{ row: 2, cell: 'old', start: 4 },
+		]);
+		expect(findInRows(split, 'foo', true).map((m) => [m.row, m.cell])).toEqual([[2, 'new'], [2, 'old']]);
+		expect(findInRows(viewRows(hunks, 'unified'), 'FOO', true)).toEqual([{ row: 3, cell: 'line', start: 4 }]);
+		expect(findInRows(split, '', false)).toEqual([]);
+		expect(findInRows(split, 'o', false, 2)).toHaveLength(2);
+	});
+	it('cuts text into pieces', () => {
+		expect(findPieces('a Foo b foo', 'foo', false)).toEqual([
+			{ text: 'a ', hit: false },
+			{ text: 'Foo', hit: true },
+			{ text: ' b ', hit: false },
+			{ text: 'foo', hit: true },
+		]);
+		expect(findPieces('abc', 'x', false)).toEqual([{ text: 'abc', hit: false }]);
+		expect(findPieces('', '', false)).toEqual([{ text: '', hit: false }]);
 	});
 });
