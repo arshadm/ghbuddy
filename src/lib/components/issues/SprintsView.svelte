@@ -403,7 +403,7 @@
 			{/if}
 		</span>
 	</button>
-	{#if (s.group === 'past' || s.group === 'current') && it}<span class="mr-2 shrink-0"><RolloverPrompt {data} {r} {today} iterationId={it.id} {onplan} /></span>{/if}
+	{#if (s.group === 'past' || s.group === 'current') && it}<span class="mr-2 ml-3 shrink-0"><RolloverPrompt {data} {r} {today} iterationId={it.id} {onplan} /></span>{/if}
 	<button
 		class="mr-2 flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-xs text-muted opacity-0 group-hover/header:opacity-100 hover:bg-panel hover:text-fg focus:opacity-100"
 		onclick={() => startDraft(s.key, null)}
@@ -520,8 +520,13 @@
 					{@render newRow(s)}
 				</div>
 			{:else}
-				<!-- Empty: just the "+ New issue…" row (a past sprint says so instead); a filter that hides everything says that. -->
-				{#if match && s.planned}
+				<!-- Empty: just the "+ New issue…" row (a past sprint says so instead); closed issues or a filter hiding everything say so. -->
+				{#if !prefs.showClosed && s.closed && (!match || s.closed === s.planned)}
+					<p class="px-11 pb-1 text-sm text-muted">
+						{s.closed === s.planned ? (s.closed === 1 ? 'Its 1 issue is closed' : `All ${s.closed} issues are closed`) : `${s.closed} closed hidden`} ·
+						<button class="text-accent hover:underline" onclick={() => setProjectPrefs(projectKey, { showClosed: true })}>Show closed</button>
+					</p>
+				{:else if match && s.planned}
 					<p class="px-11 pb-1 text-sm text-muted">No issues here match the filter.</p>
 				{:else if s.group === 'past'}
 					<p class="px-11 pb-3 text-sm text-muted">Nothing was planned.</p>

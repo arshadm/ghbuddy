@@ -81,7 +81,7 @@ export function buildSections(input: TreeInput): Section[] {
 
 	return order.map(({ key, group, iteration }) => {
 		const planned = members.get(key)!;
-		const visible = (i: Item) => (key !== 'backlog' || showClosed || !isClosed(i)) && (!match || match(i));
+		const visible = (i: Item) => (showClosed || !isClosed(i)) && (!match || match(i));
 		const real = new Set(planned.filter(visible).map((i) => i.issue.id));
 
 		// Nodes: the real rows and all their ancestors (as ghosts when not real here).
@@ -143,7 +143,7 @@ export function buildSections(input: TreeInput): Section[] {
 			if (!real.has(id)) {
 				if (!n.item) ghost = { outside: true };
 				else if (where.get(id) !== key) ghost = { section: where.get(id)! };
-				else ghost = { hidden: isClosed(n.item) && key === 'backlog' && !showClosed ? 'closed' : 'filtered' };
+				else ghost = { hidden: isClosed(n.item) && !showClosed ? 'closed' : 'filtered' };
 			}
 			rows.push({ key: id, id, item: n.item, ref: n.ref, ghost, depth, hasChildren: n.children.length > 0, collapsed: isCollapsed });
 			for (const c of n.children) walk(c, depth + 1, !isCollapsed);

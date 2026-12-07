@@ -65,7 +65,7 @@ describe('buildSections', () => {
 		expect(view(sec(s, 'sprint:s1'))).toEqual(['X', 'Y', 'E~', '  T']);
 	});
 
-	it('hides closed backlog issues unless asked; closed in sprints always shown', () => {
+	it('hides closed issues (sprints and backlog) unless asked', () => {
 		const a = issue('A', { state: 'CLOSED' }), b = issue('B', { state: 'CLOSED' }), p = issue('P'), c = issue('C');
 		link(p, c);
 		p.state = 'CLOSED';
@@ -74,9 +74,11 @@ describe('buildSections', () => {
 		expect(view(sec(s, 'backlog'))).toEqual(['P~', '  C']);
 		expect(sec(s, 'backlog').rows[0].ghost).toEqual({ hidden: 'closed' });
 		expect(sec(s, 'backlog')).toMatchObject({ planned: 3, closed: 2, shown: 1 });
-		expect(view(sec(s, 'sprint:s1'))).toEqual(['B']);
+		expect(view(sec(s, 'sprint:s1'))).toEqual([]);
+		expect(sec(s, 'sprint:s1')).toMatchObject({ planned: 1, closed: 1, shown: 0 });
 		s = build(items, { showClosed: true });
 		expect(view(sec(s, 'backlog'))).toEqual(['A', 'P', '  C']);
+		expect(view(sec(s, 'sprint:s1'))).toEqual(['B']);
 	});
 
 	it('filters keep non-matching ancestors as ghosts and drop non-matching children', () => {

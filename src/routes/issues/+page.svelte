@@ -178,7 +178,7 @@
 				{#if tab === 'sprints'}
 					<label class="ml-2 flex items-center gap-1.5 text-muted">
 						<input type="checkbox" checked={prefs.showClosed ?? false} onchange={() => setProjectPrefs(key, { showClosed: !prefs.showClosed || undefined })} />
-						Show closed in backlog
+						Show closed issues
 					</label>
 				{/if}
 			</FilterBar>
