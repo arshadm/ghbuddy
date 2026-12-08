@@ -1,5 +1,6 @@
 <!-- GitHub Actions: runs for a repo (and branch), their jobs and logs; re-run or cancel. -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { errorText, gh, parseRepo, type Job, type WorkflowRun } from '#lib/api.js';
@@ -55,7 +56,8 @@
 		selected = null;
 		jobs = [];
 		log = null;
-		if (nameWithOwner.includes('/')) void loadRuns();
+		// untrack: loadRuns() reads `loading` and `selected`, which would re-run this effect.
+		if (nameWithOwner.includes('/')) untrack(loadRuns);
 		else gh.recentRepos().then((r) => (pushed = r.map((x) => x.nameWithOwner))).catch(() => {});
 	});
 

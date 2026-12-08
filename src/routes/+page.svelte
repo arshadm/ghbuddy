@@ -2,6 +2,7 @@
      reviewed, and the viewer's own PRs. Rows drag between "in progress" and their
      section, and reorder within one; the order is saved. -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { errorText, gh, type Inbox, type PrSummary } from '#lib/api.js';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import PrList from '#lib/components/PrList.svelte';
@@ -34,7 +35,8 @@
 	$effect(() => {
 		void refresh.tick;
 		void settings.owners;
-		void load();
+		// untrack: load() reads `loading`, which would re-run this effect after every load.
+		untrack(load);
 	});
 
 	const l = $derived(inbox ? layout(inbox, settings.inProgress, settings.prOrder) : null);
