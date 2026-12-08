@@ -2,7 +2,7 @@
 
 A desktop app for day-to-day GitHub work, for macOS and Linux (X11):
 
-- **Inbox**: PRs waiting on your review, open PRs you've already reviewed, and your own open PRs, across all repos.
+- **Inbox**: PRs waiting on your review, open PRs you've already reviewed, and your own open PRs, across all repos. Each section is broken down by repository, and stacked PRs (based on another open PR's branch) are nested under the PR they build on, bottom of the stack first.
 - **Pull requests**: the conversation, the files changed with a diff viewer (⌘F finds text in the file shown), and checks. Submit a review (approve, request changes or comment), with line comments added from the diff.
 - **Claude review**: Claude Code (`claude`) reviews the PR's description and diff with your own login, and you can paste its review into yours.
 - **Issues**: plan sprints from a GitHub Project. The **Sprints** view lists the current and upcoming sprints and the backlog as sub-issue trees; drag issues between them, under another issue, or into order. The **Board** shows a sprint by Status (moving a card to Done closes the issue), optionally in Epic swimlanes. Open any issue in a side panel to edit it, create issues from a dialog (the **+ New issue…** row at the end of each sprint and the backlog) or inline, add sub-issues in place, filter both views, and close a sprint (the current one, or a finished one) to move its open issues on in one click.

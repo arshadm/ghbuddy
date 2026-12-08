@@ -1,12 +1,18 @@
 // Inbox sections and moving PRs between them (pure, tested).
 import type { Inbox, PrSummary } from './api';
 import { applyOrder, move } from './order';
+import { groupPrs, stackParents, type Grouped } from './stacks';
 
 export type Section = 'progress' | 'review' | 'reviewed' | 'mine';
 export type Home = Exclude<Section, 'progress'>;
 
 export type Layout = {
+	/** Each section as shown: grouped by repo, stacks together (see stacks.ts). */
 	sections: Record<Section, PrSummary[]>;
+	/** Repo groups and stack depths per section. */
+	grouped: Record<Section, Grouped>;
+	/** The PR each stacked PR builds on, across all sections. */
+	parents: Map<string, PrSummary>;
 	/** Where each PR lives when it isn't in progress. */
 	home: Map<string, Home>;
 };
@@ -24,14 +30,23 @@ export function layout(inbox: Inbox, inProgress: string[], order: Record<string,
 		}
 	}
 	const busy = new Set(inProgress);
+	const parents = stackParents([...byUrl.values()]);
 	const of = (s: Home) => applyOrder([...byUrl.values()].filter((p) => home.get(p.url) === s && !busy.has(p.url)), order[s] ?? [], (p) => p.url);
+	const grouped = {
+		progress: groupPrs(inProgress.flatMap((u) => byUrl.get(u) ?? []), parents),
+		review: groupPrs(of('review'), parents),
+		reviewed: groupPrs(of('reviewed'), parents),
+		mine: groupPrs(of('mine'), parents),
+	};
 	return {
 		home,
+		parents,
+		grouped,
 		sections: {
-			progress: inProgress.flatMap((u) => byUrl.get(u) ?? []),
-			review: of('review'),
-			reviewed: of('reviewed'),
-			mine: of('mine'),
+			progress: grouped.progress.prs,
+			review: grouped.review.prs,
+			reviewed: grouped.reviewed.prs,
+			mine: grouped.mine.prs,
 		},
 	};
 }

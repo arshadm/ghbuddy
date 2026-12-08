@@ -199,6 +199,7 @@ pub async fn auth_status(gh: State<'_, GitHub>, gh_path: Option<String>) -> Resu
 const PR_FIELDS: &str = r#"
 fragment pr on PullRequest {
   number title url isDraft createdAt updatedAt additions deletions reviewDecision
+  baseRefName headRefName isCrossRepository
   author { login avatarUrl }
   repository { nameWithOwner }
   commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }

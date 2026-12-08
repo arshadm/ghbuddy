@@ -74,13 +74,15 @@
 			title="Review in progress"
 			accent
 			prs={l.sections.progress}
+			grouped={l.grouped.progress}
+			parents={l.parents}
 			empty="Drag a PR here (or use its ▶ button) to keep it at hand while you review it."
 			accepts={accepts('progress')}
 			onmove={onmove('progress')}
 			action={finish}
 		/>
 		{#each [['review', 'Review requested', 'Nothing waiting on your review.'], ['reviewed', 'Reviewed, still open', "No open PRs you've reviewed."], ['mine', 'Your pull requests', 'You have no open pull requests.']] as const as [s, title, empty] (s)}
-			<PrList section={s} {title} prs={l.sections[s]} {empty} accepts={accepts(s)} onmove={onmove(s)} action={start}>
+			<PrList section={s} {title} prs={l.sections[s]} grouped={l.grouped[s]} parents={l.parents} {empty} accepts={accepts(s)} onmove={onmove(s)} action={start}>
 				{#snippet header()}
 					{#if settings.prOrder[s]?.length}
 						<button class="text-muted hover:text-fg" title="Back to GitHub's order (most recently updated first)" onclick={() => resetOrder(s)}>Reset order</button>

@@ -18,6 +18,11 @@ export type PrSummary = {
 	additions: number;
 	deletions: number;
 	reviewDecision: ReviewDecision;
+	/** Branches: a PR whose base is another PR's head (same repo) is stacked on it. */
+	baseRefName: string;
+	headRefName: string;
+	/** Head branch in a fork: never a base for a stacked PR. */
+	isCrossRepository: boolean;
 	author: Actor;
 	repository: { nameWithOwner: string };
 	commits: { nodes: { commit: { statusCheckRollup: { state: CheckState } | null } }[] };

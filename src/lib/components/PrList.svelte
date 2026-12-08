@@ -5,6 +5,7 @@
 	import type { PrSummary } from '#lib/api.js';
 	import { drag } from '#lib/drag.svelte.js';
 	import type { Section } from '#lib/inbox.js';
+	import type { Grouped } from '#lib/stacks.js';
 	import { ago } from '#lib/time.js';
 	import type { Snippet } from 'svelte';
 	import StatusIcon from './StatusIcon.svelte';
@@ -13,6 +14,8 @@
 		title,
 		section,
 		prs,
+		grouped,
+		parents,
 		empty,
 		accent = false,
 		accepts,
@@ -23,6 +26,10 @@
 		title: string;
 		section: Section;
 		prs: PrSummary[];
+		/** Repo groups and stack depths for `prs` (same order). */
+		grouped: Grouped;
+		/** The PR each stacked PR builds on (may be in another section). */
+		parents: Map<string, PrSummary>;
 		empty: string;
 		accent?: boolean;
 		/** Whether the PR being dragged (from `from`) may drop here. */
@@ -89,6 +96,8 @@
 		requestAnimationFrame(() => document.getElementById(`pr-${section}-${target}`)?.focus());
 	}
 
+	const groupAt = $derived(new Map(grouped.groups.map((g) => [g.start, g])));
+
 	/** No line where the dragged row already is. */
 	const shows = (g: number) => gap === g && droppable && !(draggingHere >= 0 && (g === draggingHere || g === draggingHere + 1));
 </script>
@@ -110,6 +119,16 @@
 	{:else}
 		<ul class="divide-y divide-line overflow-hidden rounded-md border {accent ? 'border-accent/50' : 'border-line'}">
 			{#each prs as pr, i (pr.url)}
+				{@const g = groupAt.get(i)}
+				{@const depth = grouped.depth.get(pr.url) ?? 0}
+				{@const parent = parents.get(pr.url)}
+				{#if g}
+					<li class="flex items-center gap-2 bg-panel/60 px-3 py-1 text-xs text-muted" data-repo={g.repo}>
+						<span class="icon-[lucide--book-marked] size-3.5" aria-hidden="true"></span>
+						<span class="font-medium text-fg/80">{g.repo}</span>
+						<span>{g.count}</span>
+					</li>
+				{/if}
 				<li
 					draggable="true"
 					class="group relative {draggingHere === i ? 'opacity-40' : ''}"
@@ -124,10 +143,12 @@
 						href={href(pr)}
 						draggable="false"
 						title="Drag to reorder or move, or Alt+↑/↓"
-						class="flex items-center gap-3 py-2.5 pr-3 pl-1 hover:bg-panel focus-visible:bg-panel focus-visible:outline-none"
+						style:padding-left="{0.25 + depth * 1.5}rem"
+						class="flex items-center gap-3 py-2.5 pr-3 hover:bg-panel focus-visible:bg-panel focus-visible:outline-none"
 						onkeydown={(e) => onKeydown(e, pr, i)}
 					>
 						<span class="icon-[lucide--grip-vertical] size-4 shrink-0 cursor-grab text-muted opacity-0 group-hover:opacity-100" aria-hidden="true"></span>
+						{#if depth > 0}<span class="icon-[lucide--corner-down-right] -ml-2 size-4 shrink-0 text-muted" aria-hidden="true"></span>{/if}
 						<StatusIcon state={pr.commits.nodes[0]?.commit.statusCheckRollup?.state} />
 						<div class="min-w-0 flex-1">
 							<div class="flex items-center gap-2">
@@ -135,7 +156,7 @@
 								{#if pr.isDraft}<span class="rounded border border-line px-1.5 text-xs text-muted">Draft</span>{/if}
 							</div>
 							<div class="mt-0.5 truncate text-xs text-muted">
-								{pr.repository.nameWithOwner}#{pr.number} · {pr.author?.login ?? 'ghost'} · updated {ago(pr.updatedAt)}
+								#{pr.number} · {pr.author?.login ?? 'ghost'} · updated {ago(pr.updatedAt)}{#if parent}{' · '}<span title="Stacked: based on {parent.headRefName}">on #{parent.number}</span>{/if}
 							</div>
 						</div>
 						{#if pr.reviewDecision}
