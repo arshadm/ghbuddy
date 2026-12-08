@@ -1,6 +1,11 @@
 <!-- One inbox section. Rows are dragged to reorder or to move between sections
      (to and from "Review in progress"); Alt+↑/↓ reorders a focused row. The page
      decides what a drop does. -->
+<script lang="ts" module>
+	/** Collapsed stacks (by bottom PR url), for the session. */
+	const collapsed = $state<Record<string, boolean>>({});
+</script>
+
 <script lang="ts">
 	import type { PrSummary } from '#lib/api.js';
 	import { drag } from '#lib/drag.svelte.js';
@@ -97,6 +102,7 @@
 	}
 
 	const groupAt = $derived(new Map(grouped.groups.map((g) => [g.start, g])));
+	const stackAt = $derived(new Map(grouped.stacks.map((s) => [s.start, s])));
 
 	/** No line where the dragged row already is. */
 	const shows = (g: number) => gap === g && droppable && !(draggingHere >= 0 && (g === draggingHere || g === draggingHere + 1));
@@ -120,7 +126,9 @@
 		<ul class="divide-y divide-line overflow-hidden rounded-md border {accent ? 'border-accent/50' : 'border-line'}">
 			{#each prs as pr, i (pr.url)}
 				{@const g = groupAt.get(i)}
-				{@const depth = grouped.depth.get(pr.url) ?? 0}
+				{@const node = grouped.node.get(pr.url)}
+				{@const stack = node?.stack ?? null}
+				{@const st = stackAt.get(i)}
 				{@const parent = parents.get(pr.url)}
 				{#if g}
 					<li class="flex items-center gap-2 bg-panel/60 px-3 py-1 text-xs text-muted" data-repo={g.repo}>
@@ -129,6 +137,22 @@
 						<span>{g.count}</span>
 					</li>
 				{/if}
+				{#if st}
+					<li class="flex items-center gap-2 px-3 py-1 text-xs text-muted" data-stack={st.root}>
+						<button
+							class="flex items-center gap-1.5 hover:text-fg"
+							aria-expanded={!collapsed[st.root]}
+							title={collapsed[st.root] ? 'Show the stack' : 'Hide the stack'}
+							onclick={() => (collapsed[st.root] = !collapsed[st.root])}
+						>
+							<span class="{collapsed[st.root] ? 'icon-[lucide--chevron-right]' : 'icon-[lucide--chevron-down]'} size-3.5" aria-hidden="true"></span>
+							<span class="icon-[lucide--layers] size-3.5" aria-hidden="true"></span>
+							<span class="font-medium text-fg/80">Stack · {st.size} PRs</span>
+						</button>
+						<span>· merges into <span class="font-mono">{st.base}</span></span>
+					</li>
+				{/if}
+				{#if !(stack && collapsed[stack.root])}
 				<li
 					draggable="true"
 					class="group relative {draggingHere === i ? 'opacity-40' : ''}"
@@ -143,12 +167,17 @@
 						href={href(pr)}
 						draggable="false"
 						title="Drag to reorder or move, or Alt+↑/↓"
-						style:padding-left="{0.25 + depth * 1.5}rem"
-						class="flex items-center gap-3 py-2.5 pr-3 hover:bg-panel focus-visible:bg-panel focus-visible:outline-none"
+						class="flex items-center gap-3 py-2.5 pr-3 pl-1 hover:bg-panel focus-visible:bg-panel focus-visible:outline-none"
 						onkeydown={(e) => onKeydown(e, pr, i)}
 					>
 						<span class="icon-[lucide--grip-vertical] size-4 shrink-0 cursor-grab text-muted opacity-0 group-hover:opacity-100" aria-hidden="true"></span>
-						{#if depth > 0}<span class="icon-[lucide--corner-down-right] -ml-2 size-4 shrink-0 text-muted" aria-hidden="true"></span>{/if}
+						{#if stack && node}
+							<!-- The stack's rail: a line through its rows, a dot per PR. -->
+							<span class="relative -my-2.5 w-3 shrink-0 self-stretch" style:margin-left="{node.indent * 1}rem" aria-hidden="true">
+								<span class="absolute left-1/2 w-px -translate-x-1/2 bg-muted/50" style:top={node.pos > 1 ? '0' : '50%'} style:bottom={node.pos < stack.size ? '0' : '50%'}></span>
+								<span class="absolute top-1/2 left-1/2 size-2 -translate-1/2 rounded-full border border-muted bg-bg"></span>
+							</span>
+						{/if}
 						<StatusIcon state={pr.commits.nodes[0]?.commit.statusCheckRollup?.state} />
 						<div class="min-w-0 flex-1">
 							<div class="flex items-center gap-2">
@@ -156,7 +185,7 @@
 								{#if pr.isDraft}<span class="rounded border border-line px-1.5 text-xs text-muted">Draft</span>{/if}
 							</div>
 							<div class="mt-0.5 truncate text-xs text-muted">
-								#{pr.number} · {pr.author?.login ?? 'ghost'} · updated {ago(pr.updatedAt)}{#if parent}{' · '}<span title="Stacked: based on {parent.headRefName}">on #{parent.number}</span>{/if}
+								#{pr.number} · {pr.author?.login ?? 'ghost'} · updated {ago(pr.updatedAt)}{#if parent}{' · '}<span title="Stacked: based on {parent.headRefName}">on #{parent.number}</span>{/if}{#if stack}{' · '}<span title="Position in the stack, bottom first">{node!.pos}/{stack.size}</span>{/if}
 							</div>
 						</div>
 						{#if pr.reviewDecision}
@@ -182,6 +211,7 @@
 						{/if}
 					</a>
 				</li>
+				{/if}
 			{/each}
 		</ul>
 	{/if}

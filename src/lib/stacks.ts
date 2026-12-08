@@ -37,13 +37,33 @@ export type Group = {
 	count: number;
 };
 
+export type Stack = {
+	/** The bottom PR's url (stable key, e.g. for collapsing). */
+	root: string;
+	/** Index in the grouped list of the bottom PR. */
+	start: number;
+	size: number;
+	/** The bottom PR's base branch (what the stack merges into). */
+	base: string;
+};
+
+export type TreeNode = {
+	/** Columns to the right: a stack only indents where it branches. */
+	indent: number;
+	/** The stack the PR is in (null: not stacked). */
+	stack: Stack | null;
+	/** 1-based position in its stack, bottom first. */
+	pos: number;
+};
+
 export type Grouped = {
 	/** The PRs grouped by repository (in order of each repo's first PR), each
 	 *  stack kept together at its first member's place, parents before children. */
 	prs: PrSummary[];
 	groups: Group[];
-	/** How deep in its stack each PR is (0: not stacked, or the bottom). */
-	depth: Map<string, number>;
+	/** Stacks of two or more PRs, in list order. */
+	stacks: Stack[];
+	node: Map<string, TreeNode>;
 };
 
 /** `prs` (in the user's order) grouped by repo and stack. `parents` may span more
@@ -76,13 +96,23 @@ export function groupPrs(prs: PrSummary[], parents: Map<string, PrSummary>): Gro
 	const ordered = [...roots].sort((a, b) => repoRank.get(repo(a))! - repoRank.get(repo(b))! || rankOf(a) - rankOf(b));
 
 	const out: PrSummary[] = [];
-	const depth = new Map<string, number>();
-	const visit = (p: PrSummary, d: number) => {
-		out.push(p);
-		depth.set(p.url, d);
-		for (const c of (children.get(p.url) ?? []).sort((a, b) => rankOf(a) - rankOf(b))) visit(c, d + 1);
-	};
-	for (const r of ordered) visit(r, 0);
+	const node = new Map<string, TreeNode>();
+	const stacks: Stack[] = [];
+	for (const r of ordered) {
+		const stack: Stack | null = children.has(r.url) ? { root: r.url, start: out.length, size: 0, base: r.baseRefName } : null;
+		// Iterative, so a long linear stack can't overflow the call stack.
+		const todo: [PrSummary, number][] = [[r, 0]];
+		while (todo.length) {
+			const [p, indent] = todo.pop()!;
+			out.push(p);
+			if (stack) stack.size++;
+			node.set(p.url, { indent, stack, pos: stack ? stack.size : 1 });
+			const kids = (children.get(p.url) ?? []).sort((a, b) => rankOf(a) - rankOf(b));
+			const next = kids.length > 1 ? indent + 1 : indent;
+			for (let k = kids.length - 1; k >= 0; k--) todo.push([kids[k], next]);
+		}
+		if (stack) stacks.push(stack);
+	}
 
 	const groups: Group[] = [];
 	out.forEach((p, i) => {
@@ -90,5 +120,5 @@ export function groupPrs(prs: PrSummary[], parents: Map<string, PrSummary>): Gro
 		if (g?.repo === repo(p)) g.count++;
 		else groups.push({ repo: repo(p), start: i, count: 1 });
 	});
-	return { prs: out, groups, depth };
+	return { prs: out, groups, stacks, node };
 }

@@ -43,12 +43,33 @@ describe('groupPrs', () => {
 		const list = [top, lone, mid, bottom];
 		const g = groupPrs(list, stackParents(list));
 		expect(nums(g.prs)).toEqual([1, 2, 3, 9]);
-		expect([1, 2, 3, 9].map((n) => g.depth.get(g.prs.find((p) => p.number === n)!.url))).toEqual([0, 1, 2, 0]);
+		expect(g.stacks).toEqual([{ root: bottom.url, start: 0, size: 3, base: 'main' }]);
+		expect(g.prs.map((p) => g.node.get(p.url)!.pos)).toEqual([1, 2, 3, 1]);
+		expect(g.node.get(lone.url)!.stack).toBeNull();
+		// Linear: no indent.
+		expect(g.prs.map((p) => g.node.get(p.url)!.indent)).toEqual([0, 0, 0, 0]);
+	});
+	it('indents only where a stack branches', () => {
+		const a = pr('o/a', 1, 'a');
+		const b = pr('o/a', 2, 'b', 'a');
+		const c = pr('o/a', 3, 'c', 'a');
+		const d = pr('o/a', 4, 'd', 'b');
+		const list = [a, b, c, d];
+		const g = groupPrs(list, stackParents(list));
+		expect(nums(g.prs)).toEqual([1, 2, 4, 3]);
+		expect(g.prs.map((p) => g.node.get(p.url)!.indent)).toEqual([0, 1, 1, 1]);
+	});
+	it('handles a long linear stack, newest first in, bottom first out', () => {
+		const list = Array.from({ length: 30 }, (_, i) => pr('o/a', 100 + i, `b${i}`, i ? `b${i - 1}` : 'release')).reverse();
+		const g = groupPrs(list, stackParents(list));
+		expect(g.prs[0].number).toBe(100);
+		expect(g.stacks[0]).toMatchObject({ size: 30, base: 'release' });
+		expect(Math.max(...g.prs.map((p) => g.node.get(p.url)!.indent))).toBe(0);
 	});
 	it('does not nest under a parent shown elsewhere', () => {
 		const base = pr('o/a', 1, 'a');
 		const child = pr('o/a', 2, 'b', 'a');
 		const g = groupPrs([child], stackParents([base, child]));
-		expect(g.depth.get(child.url)).toBe(0);
+		expect(g.node.get(child.url)!.stack).toBeNull();
 	});
 });
